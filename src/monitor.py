@@ -5,7 +5,7 @@ import requests
 import pandas as pd
 
 from datetime import datetime, timezone
-from evidently import Report
+from evidently import DataDefinition, Dataset, Report
 from evidently.presets import DataDriftPreset
 
 
@@ -82,11 +82,24 @@ def run_monitoring():
 
     current = build_monitoring_features(production_raw)
 
+    # Declare numeric vs categorical columns explicitly so Evidently 0.7.23
+    # does not infer multi-word queue labels as free-form text.
+    data_definition = DataDefinition(
+        numerical_columns=["text_length", "word_count"],
+        categorical_columns=["queue"],
+    )
+    reference_dataset = Dataset.from_pandas(
+        reference, data_definition=data_definition
+    )
+    current_dataset = Dataset.from_pandas(
+        current, data_definition=data_definition
+    )
+
     report = Report([DataDriftPreset()])
 
     snapshot = report.run(
-        current_data=current,
-        reference_data=reference
+        current_data=current_dataset,
+        reference_data=reference_dataset
     )
 
     report_data = snapshot.dict()
