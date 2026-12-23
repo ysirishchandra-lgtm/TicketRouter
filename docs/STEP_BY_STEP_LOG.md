@@ -1,0 +1,48 @@
+# TicketRouter — Step-by-Step Execution Log (Parts 1 to 4)
+
+Repository (`origin`): https://github.com/ysirishchandra-lgtm/TicketRouter  
+Upstream Reference (`upstream`): https://github.com/scott2srikanth1/ticketrouter (`no_push` enabled)
+
+---
+
+## Part 1 — Initialization & ML Pipeline (Steps 1–12)
+
+1. Inspected empty local workspace `C:\Users\User\Desktop\TicketRouter` and verified Git `2.56.1.windows.2` (`ysirishchandra-lgtm`).
+2. Cloned `scott2srikanth1/ticketrouter.git` preserving original commit history (`3611628` and tag `model-v1.0.0`), configured `origin` and push-protected `upstream`.
+3. Created [TicketRouter_Part1.ipynb](TicketRouter_Part1.ipynb) (`08dada2`) and [docs/ANTIGRAVITY_COLAB_WORKFLOW.md](ANTIGRAVITY_COLAB_WORKFLOW.md).
+4. **User Completed & Confirmed Part 1**: Trained model artifacts verified in Drive DVC manifest `/content/drive/MyDrive/ticketrouter-dvc/files/md5/8c/ef1d232fe38ac7feb5b04fe1165712.dir` (`config.json` 407 B, `model.pt` 40,890,895 B, `featurizer.json` 77,133 B, `weights.npz` 40,889,592 B; `mlflow_run_id: 5d633ed9f5aa41cf964dc39866490364`).
+
+---
+
+## Part 2 — FastAPI Model Serving (Steps 13–16)
+
+1. Created [TicketRouter_Part2.ipynb](TicketRouter_Part2.ipynb) (`474ebba`).
+2. Executed in Colab and saved by user (`7fe873b`):
+   - **Phase 0**: Restored the 4 Part 1 artifacts from Drive DVC manifest `8c/ef1d232fe38ac7feb5b04fe1165712.dir`.
+   - **Step 13**: Verified `fastapi 0.168.1`, `uvicorn 0.58.0`, `pydantic 2.14.4`, `numpy 2.4.6`, `torch 2.14.1+cpu`, `httpx 0.29.0`, `pytest 9.2.0`.
+   - **Step 14**: Started Uvicorn PID `2936` on `0.0.0.0:8000`; `GET /health` returned `200` (`model_loaded: True`).
+   - **Step 15**: Verified `/docs` (`200`), `/openapi.json` (`200`), created `TKT-000001`–`TKT-000007`, and verified SQLite rows in `ticketrouter.db`.
+   - **Step 16**: Tested `CONFIDENCE_THRESHOLD = 0.6` (`5` auto-routed, `3` `Manual Review` across `TKT-000001`–`TKT-000008`, plus controlled boundary checks `0.5999` vs `0.6000`).
+
+---
+
+## Part 3 — React Frontend Integration (Steps 17–18)
+
+1. Updated [frontend/vite.config.js](../frontend/vite.config.js) (`192d1db`) with `server.proxy` for `/api`, `/health`, `/docs`, `/openapi.json` → `http://127.0.0.1:8000` to support Colab same-origin preview.
+2. Created [TicketRouter_Part3.ipynb](TicketRouter_Part3.ipynb); executed in Colab and saved by user (`9962888`) — verified Node `v22.23.5`, `npm 11.21.3`, `npm ci`, `npm run lint` (`0` errors), FastAPI `/health` `200`, Vite `5173` `200`, proxy `/health` `200`, and user confirmed Part 3 completed.
+
+---
+
+## Part 4 — Automated Testing (Steps 19–23)
+
+1. Created [PART_3_PROGRESS.md](../PART_3_PROGRESS.md) and [TicketRouter_Part4.ipynb](../TicketRouter_Part4.ipynb) (`93033e8`).
+2. **Initial Run**: Executed `python -m pytest -v` on `93033e8` in Colab -> `5 passed, 6 errors in 4.23s` (`FileNotFoundError: .../models/config.json` during `tests/test_api.py` `TestClient(app)` lifespan startup); CI run `51299525119` `Backend validation` also failed for the same root cause.
+3. **Fix Applied (`353e09b`)**: Added `monkeypatch.setattr("app.main.TicketPredictor", MockPredictor)` inside `client` fixture in [tests/test_api.py](../tests/test_api.py) before entering `TestClient(app)` while keeping post-startup `app.state.predictor = MockPredictor()`.
+4. **Colab Verification of `353e09b`**:
+   - Cell 1 (Setup): Fast-forwarded `/content/ticketrouter` to `353e09b`; confirmed `torch 2.14.1+cpu`, `fastapi 0.168.1`, `httpx 0.29.0`, `pytest 9.2.0`.
+   - Cell 2 (Step 19): `!python -m pytest tests/test_features_model.py -v` → **`5 passed in 1.94s`**.
+   - Cell 3 (Step 20): `!python -m pytest tests/test_api.py -v` → **`6 passed in 4.00s`**.
+   - Cell 4 (Step 21): `!python -m pytest -v` → **`11 passed in 3.03s`** (`0` warnings).
+   - Cell 5 (Step 22): Confirmed `models/` and `ticketrouter.db` both `False` in clean test workspace; verified fixture lifecycle.
+   - Cell 6 (Step 23): `!python -m pip install "pytest>=8.0" "httpx>=0.27"`, `!python -m compileall -q app src`, `!python -m pytest -v` → **`11 passed in 2.86s`**.
+5. **CI Verification**: Run `51300329004` (`353e09b`) completed with `Backend validation = success` and `Frontend validation = success` (`Build and publish Docker image = failure` pending Part 5/6 release).
