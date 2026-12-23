@@ -31,8 +31,8 @@
 | E-4 | Interactive React Model Performance dashboard integrated & deployed | **COMPLETED** | `frontend/src/pages/ModelPerformance.jsx` live at `#/model-performance` (desktop verified, mobile overflow fixed) |
 | E-5 | Complete automated regression & frontend build checks | **COMPLETED** | `pytest -v` **`14 passed`**, `oxlint` `0` errors, `vite build` `0` errors |
 | E-6 | Structured repository attribution (`original_source/`, `our_implementation/`, short `README.md`) | **COMPLETED** | `README.md` (`152` prose words), `PROJECT_INDEX.md`, `SOURCE_ATTRIBUTION.md`, `CONTRIBUTIONS.md` |
-| E-7 | Final project report PDF & local presentation folder | **IN PROGRESS** | `FINAL_PROJECT_REPORT.md` written; PDF & ZIP generation executing next |
-| E-8 | Final live mobile verification & GitHub `main` final sync | **IN PROGRESS** | Pushing mobile CSS fix & final docs to `main` and capturing final screenshot |
+| E-7 | Final project report PDF & local presentation folder | **COMPLETED** | `FINAL_PROJECT_REPORT.md`, `Project_Overview.pdf`, `TicketRouter_Final_Project_Report.pdf`, `TicketRouter_Final_Submission.zip` |
+| E-8 | Final live mobile verification & GitHub `main` final sync | **COMPLETED** | Live `390x844` mobile & `768x1024` tablet verified (`0 px` horizontal page overflow), CI runs `51363747528` & `51405531194` green |
 
 ---
 
