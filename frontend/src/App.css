@@ -1278,6 +1278,20 @@ button {
   display: flex;
   flex-direction: column;
   gap: 22px;
+  min-width: 0;
+}
+
+.model-performance-page .dashboard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.model-performance-page .dashboard-heading > div {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .eval-badge-pill {
@@ -1291,7 +1305,9 @@ button {
   color: #3457bd;
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .eval-metrics-grid {
@@ -1349,6 +1365,7 @@ button {
 
 .cm-model-select {
   height: 36px;
+  max-width: 100%;
   padding: 0 11px;
   border: 1px solid #dfe4ed;
   border-radius: 8px;
