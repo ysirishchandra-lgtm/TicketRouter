@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-23T14:26:47.178400+00:00",
+  "status": "DRIFT DETECTED",
+  "reference_records": 17026,
+  "current_records": 2,
+  "total_columns": 3,
+  "drifted_columns": 3,
+  "drift_share": 1.0,
+  "features": [
+    {
+      "feature": "text_length",
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "drift_score": 1.479828739866881,
+      "drift_detected": true
+    },
+    {
+      "feature": "word_count",
+      "method": "Wasserstein distance (normed)",
+      "threshold": 0.1,
+      "drift_score": 1.4317937193253176,
+      "drift_detected": true
+    },
+    {
+      "feature": "queue",
+      "method": "Jensen-Shannon distance",
+      "threshold": 0.1,
+      "drift_score": 0.5759020758118738,
+      "drift_detected": true
+    }
+  ]
+}

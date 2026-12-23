@@ -1,0 +1,263 @@
+{
+  "model_name": "PyTorch FastText (EmbeddingBag)",
+  "model_run_id": "5d633ed9f5aa41cf964dc39866490364",
+  "dataset_name": "Tobi-Bueck/customer-support-tickets (en, 6 queues, deduplicated)",
+  "dataset_split": "held-out test (20% stratified, seed=42)",
+  "evaluated_records": 4257,
+  "num_classes": 6,
+  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
+  "labels": [
+    "Billing and Payments",
+    "Customer Service",
+    "IT Support",
+    "Product Support",
+    "Returns and Exchanges",
+    "Technical Support"
+  ],
+  "matrix": [
+    [
+      382,
+      36,
+      8,
+      14,
+      5,
+      39
+    ],
+    [
+      24,
+      342,
+      34,
+      125,
+      16,
+      173
+    ],
+    [
+      8,
+      46,
+      235,
+      56,
+      7,
+      215
+    ],
+    [
+      12,
+      123,
+      51,
+      399,
+      18,
+      283
+    ],
+    [
+      15,
+      39,
+      16,
+      49,
+      70,
+      45
+    ],
+    [
+      20,
+      115,
+      102,
+      184,
+      27,
+      924
+    ]
+  ],
+  "normalized_matrix": [
+    [
+      0.789256,
+      0.07438,
+      0.016529,
+      0.028926,
+      0.010331,
+      0.080579
+    ],
+    [
+      0.033613,
+      0.478992,
+      0.047619,
+      0.17507,
+      0.022409,
+      0.242297
+    ],
+    [
+      0.014109,
+      0.081129,
+      0.414462,
+      0.098765,
+      0.012346,
+      0.379189
+    ],
+    [
+      0.013544,
+      0.138826,
+      0.057562,
+      0.450339,
+      0.020316,
+      0.319413
+    ],
+    [
+      0.064103,
+      0.166667,
+      0.068376,
+      0.209402,
+      0.299145,
+      0.192308
+    ],
+    [
+      0.014577,
+      0.083819,
+      0.074344,
+      0.134111,
+      0.019679,
+      0.673469
+    ]
+  ],
+  "overall": {
+    "accuracy": 0.5525017618040874,
+    "macro_precision": 0.5609530855023542,
+    "macro_recall": 0.5176105272443965,
+    "macro_f1": 0.5331219109404189,
+    "weighted_f1": 0.5473744852145614,
+    "correct_predictions": 2352,
+    "incorrect_predictions": 1905,
+    "best_epoch": 10,
+    "best_val_macro_f1": 0.5271659133906895
+  },
+  "per_class": [
+    {
+      "queue": "Billing and Payments",
+      "precision": 0.828633,
+      "recall": 0.789256,
+      "f1_score": 0.808466,
+      "support": 484
+    },
+    {
+      "queue": "Customer Service",
+      "precision": 0.487874,
+      "recall": 0.478992,
+      "f1_score": 0.483392,
+      "support": 714
+    },
+    {
+      "queue": "IT Support",
+      "precision": 0.526906,
+      "recall": 0.414462,
+      "f1_score": 0.463968,
+      "support": 567
+    },
+    {
+      "queue": "Product Support",
+      "precision": 0.482467,
+      "recall": 0.450339,
+      "f1_score": 0.465849,
+      "support": 886
+    },
+    {
+      "queue": "Returns and Exchanges",
+      "precision": 0.48951,
+      "recall": 0.299145,
+      "f1_score": 0.371353,
+      "support": 234
+    },
+    {
+      "queue": "Technical Support",
+      "precision": 0.550328,
+      "recall": 0.673469,
+      "f1_score": 0.605703,
+      "support": 1372
+    }
+  ],
+  "top_confused_pairs": [
+    {
+      "actual_queue": "Product Support",
+      "predicted_queue": "Technical Support",
+      "count": 283,
+      "actual_support": 886,
+      "percent_of_actual": 31.94
+    },
+    {
+      "actual_queue": "IT Support",
+      "predicted_queue": "Technical Support",
+      "count": 215,
+      "actual_support": 567,
+      "percent_of_actual": 37.92
+    },
+    {
+      "actual_queue": "Technical Support",
+      "predicted_queue": "Product Support",
+      "count": 184,
+      "actual_support": 1372,
+      "percent_of_actual": 13.41
+    },
+    {
+      "actual_queue": "Customer Service",
+      "predicted_queue": "Technical Support",
+      "count": 173,
+      "actual_support": 714,
+      "percent_of_actual": 24.23
+    },
+    {
+      "actual_queue": "Customer Service",
+      "predicted_queue": "Product Support",
+      "count": 125,
+      "actual_support": 714,
+      "percent_of_actual": 17.51
+    },
+    {
+      "actual_queue": "Product Support",
+      "predicted_queue": "Customer Service",
+      "count": 123,
+      "actual_support": 886,
+      "percent_of_actual": 13.88
+    },
+    {
+      "actual_queue": "Technical Support",
+      "predicted_queue": "Customer Service",
+      "count": 115,
+      "actual_support": 1372,
+      "percent_of_actual": 8.38
+    },
+    {
+      "actual_queue": "Technical Support",
+      "predicted_queue": "IT Support",
+      "count": 102,
+      "actual_support": 1372,
+      "percent_of_actual": 7.43
+    },
+    {
+      "actual_queue": "IT Support",
+      "predicted_queue": "Product Support",
+      "count": 56,
+      "actual_support": 567,
+      "percent_of_actual": 9.88
+    },
+    {
+      "actual_queue": "Product Support",
+      "predicted_queue": "IT Support",
+      "count": 51,
+      "actual_support": 886,
+      "percent_of_actual": 5.76
+    }
+  ],
+  "confidence_threshold_analysis": {
+    "threshold": 0.6,
+    "total_samples": 4257,
+    "auto_routed_count": 2348,
+    "auto_routed_percent": 55.16,
+    "auto_routed_accuracy": 0.6857,
+    "manual_review_count": 1909,
+    "manual_review_percent": 44.84,
+    "manual_review_raw_accuracy": 0.3887,
+    "median_latency_ms": 0.457,
+    "p95_latency_ms": 3.404
+  },
+  "artifact_provenance": {
+    "model_pt_sha256": "b69a6a72f089734f3d317985c1dfba04b2d9f84c2a844c367880be2d9b546e05",
+    "featurizer_json_sha256": "1fad21d5e1f7f774932167918dd5bf479af7e7c77c5b0c43318646b85dd98ebd",
+    "config_json_sha256": "92adac75724d8082aaa925ff07313a65290c3d12616a2873580845462ac4c5aa",
+    "dvc_manifest": "8c/ef1d232fe38ac7feb5b04fe1165712.dir",
+    "metrics_file_verified_match": true
+  }
+}

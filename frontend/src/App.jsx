@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Ticket,
@@ -6,6 +6,7 @@ import {
   UserRound,
   Settings,
   ChartNoAxesCombined,
+  BarChart3,
   Inbox,
   PlusCircle,
   Search,
@@ -20,6 +21,7 @@ import {
 import ManagerDashboard from "./pages/ManagerDashboard";
 import AllTickets from "./pages/AllTickets";
 import SubmitTicket from "./pages/SubmitTicket";
+import ModelPerformance from "./pages/ModelPerformance";
 
 import "./App.css";
 
@@ -27,6 +29,7 @@ const navigation = {
   Manager: [
     { label: "Overview", icon: LayoutDashboard },
     { label: "All Tickets", icon: Ticket },
+    { label: "Model Performance", icon: BarChart3 },
     { label: "Team Performance", icon: Users },
     { label: "Reports & Analytics", icon: ChartNoAxesCombined },
     { label: "Settings", icon: Settings },
@@ -44,14 +47,51 @@ const navigation = {
 };
 
 function App() {
+  const isModelPerformanceUrl =
+    typeof window !== "undefined" &&
+    (window.location.pathname === "/model-performance" ||
+      window.location.hash === "#/model-performance");
+
   const [role, setRole] = useState("Manager");
-  const [activePage, setActivePage] = useState("Overview");
+  const [activePage, setActivePage] = useState(
+    isModelPerformanceUrl ? "Model Performance" : "Overview"
+  );
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      if (
+        window.location.pathname === "/model-performance" ||
+        window.location.hash === "#/model-performance"
+      ) {
+        setRole("Manager");
+        setActivePage("Model Performance");
+      }
+    };
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("hashchange", syncFromUrl);
+    };
+  }, []);
+
+  const navigateTo = (label) => {
+    setActivePage(label);
+    setSidebarOpen(false);
+    if (typeof window !== "undefined") {
+      if (label === "Model Performance") {
+        window.history.replaceState(null, "", "#/model-performance");
+      } else if (window.location.hash === "#/model-performance" || window.location.pathname === "/model-performance") {
+        window.history.replaceState(null, "", "/");
+      }
+    }
+  };
 
   const handleRoleChange = (event) => {
     const nextRole = event.target.value;
     setRole(nextRole);
-    setActivePage(navigation[nextRole][0].label);
+    navigateTo(navigation[nextRole][0].label);
   };
 
   return (
@@ -101,10 +141,7 @@ function App() {
                 className={`nav-item ${
                   activePage === item.label ? "active" : ""
                 }`}
-                onClick={() => {
-                  setActivePage(item.label);
-                  setSidebarOpen(false);
-                }}
+                onClick={() => navigateTo(item.label)}
               >
                 <Icon size={19} />
                 <span>{item.label}</span>
@@ -198,6 +235,8 @@ function App() {
 
           {role === "Manager" && activePage === "Overview" ? (
             <ManagerDashboard />
+          ) : role === "Manager" && activePage === "Model Performance" ? (
+            <ModelPerformance />
           ) : activePage === "All Tickets" && (role === "Manager" || role === "Agent") ? (
             <AllTickets />
           ) : role === "Customer" && activePage === "Submit Ticket" ? (

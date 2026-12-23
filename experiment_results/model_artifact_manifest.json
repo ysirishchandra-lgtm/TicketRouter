@@ -1,0 +1,64 @@
+{
+  "experiment_name": "ticket-router",
+  "mlflow_version": "3.19.0",
+  "total_runs": 6,
+  "model_artifact_dir": "/content/drive/MyDrive/ticketrouter-dvc/files/md5/8c/ef1d232fe38ac7feb5b04fe1165712.dir",
+  "dataset_manifest": "/content/drive/MyDrive/ticketrouter-dvc/files/md5/9a/c91afaa48633cbe793ba4bc24f61ed.dir",
+  "dataset": {
+    "source": "Tobi-Bueck/customer-support-tickets",
+    "license": "CC-BY-NC-4.0",
+    "total_records": 21283,
+    "train_records": 17026,
+    "test_records": 4257,
+    "num_classes": 6,
+    "labels": [
+      "Billing and Payments",
+      "Customer Service",
+      "IT Support",
+      "Product Support",
+      "Returns and Exchanges",
+      "Technical Support"
+    ]
+  },
+  "production_run_id": "5d633ed9f5aa41cf964dc39866490364",
+  "artifacts": {
+    "config.json": {
+      "size_bytes": 407,
+      "md5": "5d861d08ade2c61116e4d99bfedb222e",
+      "sha256": "92adac75724d8082aaa925ff07313a65290c3d12616a2873580845462ac4c5aa",
+      "tracked_in_git": false
+    },
+    "featurizer.json": {
+      "size_bytes": 77133,
+      "md5": "48542a46b20782647c08eea007c2a56d",
+      "sha256": "1fad21d5e1f7f774932167918dd5bf479af7e7c77c5b0c43318646b85dd98ebd",
+      "tracked_in_git": false
+    },
+    "model.pt": {
+      "size_bytes": 40890895,
+      "md5": "970e51e73d249538f02070845dc555b6",
+      "sha256": "b69a6a72f089734f3d317985c1dfba04b2d9f84c2a844c367880be2d9b546e05",
+      "tracked_in_git": false
+    },
+    "weights.npz": {
+      "size_bytes": 40889592,
+      "md5": "4cfae84fd0ce532597197001ea0b540d",
+      "sha256": "1429afe4d56c9196ef1e7ff8aec79134b40017166a1d109456ad74fe72273615",
+      "tracked_in_git": false
+    }
+  },
+  "release_archive": {
+    "tag": "model-v1.0.0",
+    "asset_name": "ticketrouter-model-v1.zip",
+    "size_bytes": 37842028,
+    "sha256": "3189deb0c8ad208617e12e4fc68706eff94935dc99febecc1dfc05c8145e5781",
+    "github_release_url": "https://github.com/ysirishchandra-lgtm/TicketRouter/releases/tag/model-v1.0.0",
+    "contains": ["config.json", "model.pt", "featurizer.json"]
+  },
+  "sanitized_mlflow_snapshot": {
+    "path": "mlflow_deployment/seed/mlflow-deployment.db",
+    "size_bytes": 1073152,
+    "sha256": "849a9d3e3c3a9e260d0031600361bee994db0b64cb695d1556500fe05c2ca854",
+    "runs_count": 6
+  }
+}

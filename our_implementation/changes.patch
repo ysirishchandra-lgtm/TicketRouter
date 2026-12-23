@@ -1,0 +1,2402 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 39fe78a..f8ee1fe 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -114,12 +114,16 @@ jobs:
+           username: ${{ github.actor }}
+           password: ${{ secrets.GITHUB_TOKEN }}
+ 
++      - name: Normalize GHCR image repository name
++        id: image-meta
++        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
++
+       - name: Build and push Docker image
+         uses: docker/build-push-action@v6
+         with:
+           context: .
+           push: true
+           tags: |
+-            ghcr.io/${{ github.repository }}:latest
+-            ghcr.io/${{ github.repository }}:${{ github.sha }}
++            ${{ steps.image-meta.outputs.image }}:latest
++            ${{ steps.image-meta.outputs.image }}:${{ github.sha }}
+ 
+diff --git a/.github/workflows/monitor.yml b/.github/workflows/monitor.yml
+index 8326a5a..7270ef4 100644
+--- a/.github/workflows/monitor.yml
++++ b/.github/workflows/monitor.yml
+@@ -36,6 +36,8 @@ jobs:
+           pip install -r requirements-monitor.txt
+ 
+       - name: Run Evidently monitoring
++        env:
++          TICKETROUTER_API_URL: https://ticketrouter-api-i13s.onrender.com/api/tickets
+         run: |
+           python -m src.monitor
+ 
+diff --git a/.gitignore b/.gitignore
+index f3e8315..3795a88 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -3,7 +3,8 @@ mlruns/
+ mlartifacts/
+ mlflow.db
+ logs/
+-reports/
++reports/monitoring_status_*.json
++reports/drift_report_*.html
+ build/
+ data/prepared
+ /models
+diff --git a/frontend/src/App.css b/frontend/src/App.css
+index dc9849c..554d56d 100644
+--- a/frontend/src/App.css
++++ b/frontend/src/App.css
+@@ -1270,3 +1270,430 @@ button {
+     padding: 13px;
+   }
+ }
++
++
++/* ===== MODEL PERFORMANCE & CONFUSION MATRIX ===== */
++
++.model-performance-page {
++  display: flex;
++  flex-direction: column;
++  gap: 22px;
++}
++
++.eval-badge-pill {
++  display: inline-flex;
++  align-items: center;
++  gap: 8px;
++  padding: 9px 14px;
++  border: 1px solid #d5e2ff;
++  border-radius: 999px;
++  background: #f0f5ff;
++  color: #3457bd;
++  font-size: 12px;
++  font-weight: 600;
++  white-space: nowrap;
++}
++
++.eval-metrics-grid {
++  display: grid;
++  grid-template-columns: repeat(4, minmax(0, 1fr));
++  gap: 15px;
++}
++
++.threshold-banner {
++  display: flex;
++  align-items: flex-start;
++  gap: 12px;
++  padding: 15px 18px;
++  border: 1px solid #dce5ff;
++  border-radius: 10px;
++  background: #f7f9ff;
++  color: #2b3b58;
++  font-size: 12.5px;
++  line-height: 1.65;
++}
++
++.threshold-banner svg {
++  flex-shrink: 0;
++  color: #4268d5;
++  margin-top: 2px;
++}
++
++.cm-toolbar {
++  display: flex;
++  justify-content: space-between;
++  align-items: flex-start;
++  gap: 16px;
++  flex-wrap: wrap;
++  margin-bottom: 16px;
++}
++
++.cm-toolbar h3 {
++  margin: 0 0 6px;
++  font-size: 16px;
++  color: #202b40;
++}
++
++.cm-toolbar p {
++  margin: 0;
++  font-size: 12.5px;
++  color: #7b8495;
++}
++
++.cm-controls {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  flex-wrap: wrap;
++}
++
++.cm-model-select {
++  height: 36px;
++  padding: 0 11px;
++  border: 1px solid #dfe4ed;
++  border-radius: 8px;
++  background: #ffffff;
++  color: #27344a;
++  font-size: 12px;
++  font-weight: 600;
++}
++
++.cm-toggle-group {
++  display: inline-flex;
++  padding: 3px;
++  border: 1px solid #dfe4ed;
++  border-radius: 8px;
++  background: #f5f7fb;
++}
++
++.cm-toggle-group button {
++  padding: 6px 12px;
++  border: 0;
++  border-radius: 6px;
++  background: transparent;
++  color: #536078;
++  font-size: 12px;
++  font-weight: 600;
++}
++
++.cm-toggle-group button.active {
++  background: #4268d5;
++  color: #ffffff;
++}
++
++.cm-actions-row {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 12px;
++  margin-bottom: 14px;
++}
++
++.cm-legend {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  font-size: 11px;
++  color: #6b768a;
++}
++
++.cm-legend-bar {
++  width: 96px;
++  height: 10px;
++  border-radius: 999px;
++  background: linear-gradient(90deg, rgba(59, 130, 246, 0.08), rgba(37, 99, 235, 0.94));
++  border: 1px solid #dbe2ef;
++}
++
++.cm-diag-chip {
++  margin-left: 8px;
++  padding: 3px 8px;
++  border-radius: 6px;
++  border: 1px solid #93c5fd;
++  background: #eff6ff;
++  color: #1d4ed8;
++  font-weight: 600;
++}
++
++.cm-downloads {
++  display: flex;
++  gap: 8px;
++  flex-wrap: wrap;
++}
++
++.eval-btn {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  padding: 7px 12px;
++  border: 1px solid #dfe4ed;
++  border-radius: 7px;
++  background: #ffffff;
++  color: #34425a;
++  font-size: 11.5px;
++  font-weight: 600;
++  text-decoration: none;
++}
++
++.eval-btn:hover {
++  background: #f3f6fc;
++}
++
++.cm-axis-note {
++  text-align: center;
++  font-size: 11px;
++  font-weight: 700;
++  color: #5b667a;
++  margin-bottom: 6px;
++  letter-spacing: 0.4px;
++  text-transform: uppercase;
++}
++
++.cm-matrix-scroll {
++  width: 100%;
++  overflow-x: auto;
++}
++
++.cm-grid-table {
++  width: 100%;
++  min-width: 680px;
++  border-collapse: separate;
++  border-spacing: 4px;
++}
++
++.cm-grid-table th {
++  font-size: 11px;
++  font-weight: 700;
++  color: #354158;
++  padding: 8px 6px;
++  text-align: center;
++}
++
++.cm-corner-cell {
++  background: #f8fafd;
++  border-radius: 8px;
++  color: #6b768a !important;
++  font-size: 10px !important;
++  text-align: left !important;
++  padding: 8px 10px !important;
++}
++
++.cm-row-header {
++  text-align: left !important;
++  background: #f8fafd;
++  border-radius: 8px;
++  padding: 8px 11px !important;
++  min-width: 150px;
++}
++
++.cm-row-header span,
++.cm-row-header small {
++  display: block;
++}
++
++.cm-row-header small {
++  margin-top: 2px;
++  font-weight: 500;
++  color: #7b8495;
++  font-size: 10px;
++}
++
++.cm-cell {
++  border-radius: 8px;
++  text-align: center;
++  padding: 11px 6px;
++  cursor: pointer;
++  transition: transform 0.12s ease, box-shadow 0.12s ease;
++  border: 1px solid rgba(148, 163, 184, 0.25);
++  min-width: 78px;
++}
++
++.cm-cell:hover,
++.cm-cell:focus-visible {
++  transform: scale(1.03);
++  outline: 2px solid #1d4ed8;
++  z-index: 2;
++}
++
++.cm-cell-diag {
++  box-shadow: inset 0 0 0 2px rgba(29, 78, 216, 0.55);
++}
++
++.cm-cell-active {
++  outline: 2px solid #0f172a;
++}
++
++.cm-cell-main {
++  font-size: 14px;
++  font-weight: 700;
++  line-height: 1.25;
++}
++
++.cm-cell-sub {
++  font-size: 10px;
++  opacity: 0.85;
++  margin-top: 2px;
++}
++
++.cm-inspector {
++  margin-top: 14px;
++  padding: 12px 14px;
++  border-radius: 8px;
++  background: #f8fafd;
++  border: 1px solid #e6ebf4;
++  font-size: 12px;
++  color: #34425a;
++}
++
++.cm-inspector-fields {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 10px 16px;
++}
++
++.edu-box {
++  margin-bottom: 16px;
++  padding: 14px 16px;
++  border-radius: 8px;
++  border: 1px solid #dbe4f3;
++  background: #f5f8ff;
++  color: #20314d;
++  font-size: 12.5px;
++}
++
++.edu-box ul {
++  margin: 0;
++  padding-left: 18px;
++  line-height: 1.75;
++}
++
++.cm-inspector-hint {
++  color: #7b8495;
++}
++
++.cm-status-pill {
++  padding: 4px 9px;
++  border-radius: 999px;
++  font-size: 10.5px;
++  font-weight: 700;
++}
++
++.cm-status-pill.ok {
++  background: #dcfce7;
++  color: #166534;
++}
++
++.cm-status-pill.err {
++  background: #fef3c7;
++  color: #92400e;
++}
++
++.cm-inspector-count {
++  margin-left: auto;
++}
++
++.eval-two-col {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 18px;
++}
++
++.eval-chart-box {
++  width: 100%;
++  height: 300px;
++}
++
++.eval-chart-box-sm {
++  width: 100%;
++  height: 230px;
++}
++
++.eval-note {
++  margin: 14px 0 0;
++  font-size: 12px;
++  line-height: 1.65;
++  color: #536078;
++}
++
++.inline-icon {
++  vertical-align: -2px;
++  color: #c45c2b;
++}
++
++.provenance-grid {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 14px;
++  margin-bottom: 16px;
++}
++
++.provenance-grid > div {
++  padding: 13px;
++  border-radius: 8px;
++  background: #f8fafd;
++  border: 1px solid #e8ebf1;
++}
++
++.provenance-grid b,
++.provenance-grid span {
++  display: block;
++}
++
++.provenance-grid b {
++  font-size: 11px;
++  color: #6b768a;
++  margin-bottom: 5px;
++}
++
++.provenance-grid span {
++  font-size: 12.5px;
++  color: #1f2a3e;
++  word-break: break-word;
++}
++
++.mono-text {
++  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
++  font-size: 11.5px !important;
++}
++
++.limitations-box {
++  padding: 14px 16px;
++  border-radius: 8px;
++  border: 1px solid #f0e4cc;
++  background: #fffcf4;
++  color: #4f442a;
++  font-size: 12px;
++}
++
++.limitations-box ul {
++  margin: 8px 0 0;
++  padding-left: 18px;
++  line-height: 1.7;
++}
++
++@media (max-width: 1150px) {
++  .eval-metrics-grid {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++
++  .eval-two-col {
++    grid-template-columns: 1fr;
++  }
++
++  .provenance-grid {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++}
++
++@media (max-width: 650px) {
++  .eval-metrics-grid,
++  .provenance-grid {
++    grid-template-columns: 1fr;
++  }
++
++  .cm-inspector-count {
++    margin-left: 0;
++  }
++}
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index 0291189..dfdfe04 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -1,4 +1,4 @@
+-import { useState } from "react";
++import { useEffect, useState } from "react";
+ import {
+   LayoutDashboard,
+   Ticket,
+@@ -6,6 +6,7 @@ import {
+   UserRound,
+   Settings,
+   ChartNoAxesCombined,
++  BarChart3,
+   Inbox,
+   PlusCircle,
+   Search,
+@@ -20,6 +21,7 @@ import {
+ import ManagerDashboard from "./pages/ManagerDashboard";
+ import AllTickets from "./pages/AllTickets";
+ import SubmitTicket from "./pages/SubmitTicket";
++import ModelPerformance from "./pages/ModelPerformance";
+ 
+ import "./App.css";
+ 
+@@ -27,6 +29,7 @@ const navigation = {
+   Manager: [
+     { label: "Overview", icon: LayoutDashboard },
+     { label: "All Tickets", icon: Ticket },
++    { label: "Model Performance", icon: BarChart3 },
+     { label: "Team Performance", icon: Users },
+     { label: "Reports & Analytics", icon: ChartNoAxesCombined },
+     { label: "Settings", icon: Settings },
+@@ -44,14 +47,51 @@ const navigation = {
+ };
+ 
+ function App() {
++  const isModelPerformanceUrl =
++    typeof window !== "undefined" &&
++    (window.location.pathname === "/model-performance" ||
++      window.location.hash === "#/model-performance");
++
+   const [role, setRole] = useState("Manager");
+-  const [activePage, setActivePage] = useState("Overview");
++  const [activePage, setActivePage] = useState(
++    isModelPerformanceUrl ? "Model Performance" : "Overview"
++  );
+   const [sidebarOpen, setSidebarOpen] = useState(false);
+ 
++  useEffect(() => {
++    const syncFromUrl = () => {
++      if (
++        window.location.pathname === "/model-performance" ||
++        window.location.hash === "#/model-performance"
++      ) {
++        setRole("Manager");
++        setActivePage("Model Performance");
++      }
++    };
++    window.addEventListener("popstate", syncFromUrl);
++    window.addEventListener("hashchange", syncFromUrl);
++    return () => {
++      window.removeEventListener("popstate", syncFromUrl);
++      window.removeEventListener("hashchange", syncFromUrl);
++    };
++  }, []);
++
++  const navigateTo = (label) => {
++    setActivePage(label);
++    setSidebarOpen(false);
++    if (typeof window !== "undefined") {
++      if (label === "Model Performance") {
++        window.history.replaceState(null, "", "#/model-performance");
++      } else if (window.location.hash === "#/model-performance" || window.location.pathname === "/model-performance") {
++        window.history.replaceState(null, "", "/");
++      }
++    }
++  };
++
+   const handleRoleChange = (event) => {
+     const nextRole = event.target.value;
+     setRole(nextRole);
+-    setActivePage(navigation[nextRole][0].label);
++    navigateTo(navigation[nextRole][0].label);
+   };
+ 
+   return (
+@@ -101,10 +141,7 @@ function App() {
+                 className={`nav-item ${
+                   activePage === item.label ? "active" : ""
+                 }`}
+-                onClick={() => {
+-                  setActivePage(item.label);
+-                  setSidebarOpen(false);
+-                }}
++                onClick={() => navigateTo(item.label)}
+               >
+                 <Icon size={19} />
+                 <span>{item.label}</span>
+@@ -198,6 +235,8 @@ function App() {
+ 
+           {role === "Manager" && activePage === "Overview" ? (
+             <ManagerDashboard />
++          ) : role === "Manager" && activePage === "Model Performance" ? (
++            <ModelPerformance />
+           ) : activePage === "All Tickets" && (role === "Manager" || role === "Agent") ? (
+             <AllTickets />
+           ) : role === "Customer" && activePage === "Submit Ticket" ? (
+diff --git a/frontend/src/data/fasttext_classification_report.json b/frontend/src/data/fasttext_classification_report.json
+new file mode 100644
+index 0000000..a86f1d1
+--- /dev/null
++++ b/frontend/src/data/fasttext_classification_report.json
+@@ -0,0 +1,66 @@
++{
++  "model_name": "PyTorch FastText (EmbeddingBag)",
++  "model_run_id": "5d633ed9f5aa41cf964dc39866490364",
++  "dataset_split": "held-out test",
++  "evaluated_records": 4257,
++  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
++  "labels": [
++    "Billing and Payments",
++    "Customer Service",
++    "IT Support",
++    "Product Support",
++    "Returns and Exchanges",
++    "Technical Support"
++  ],
++  "classification_report": {
++    "Billing and Payments": {
++      "precision": 0.8286334056399133,
++      "recall": 0.7892561983471075,
++      "f1-score": 0.8084656084656084,
++      "support": 484.0
++    },
++    "Customer Service": {
++      "precision": 0.48787446504992865,
++      "recall": 0.4789915966386555,
++      "f1-score": 0.4833922261484099,
++      "support": 714.0
++    },
++    "IT Support": {
++      "precision": 0.5269058295964125,
++      "recall": 0.4144620811287478,
++      "f1-score": 0.46396841066140176,
++      "support": 567.0
++    },
++    "Product Support": {
++      "precision": 0.48246674727932287,
++      "recall": 0.4503386004514673,
++      "f1-score": 0.4658493870402802,
++      "support": 886.0
++    },
++    "Returns and Exchanges": {
++      "precision": 0.48951048951048953,
++      "recall": 0.29914529914529914,
++      "f1-score": 0.3713527851458886,
++      "support": 234.0
++    },
++    "Technical Support": {
++      "precision": 0.5503275759380584,
++      "recall": 0.673469387755102,
++      "f1-score": 0.6057030481809242,
++      "support": 1372.0
++    },
++    "accuracy": 0.5525017618040874,
++    "macro avg": {
++      "precision": 0.5609530855023542,
++      "recall": 0.5176105272443965,
++      "f1-score": 0.5331219109404189,
++      "support": 4257.0
++    },
++    "weighted avg": {
++      "precision": 0.5509083788063152,
++      "recall": 0.5525017618040874,
++      "f1-score": 0.5473744852145614,
++      "support": 4257.0
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/frontend/src/data/fasttext_confusion_matrix.json b/frontend/src/data/fasttext_confusion_matrix.json
+new file mode 100644
+index 0000000..c88ffe5
+--- /dev/null
++++ b/frontend/src/data/fasttext_confusion_matrix.json
+@@ -0,0 +1,263 @@
++{
++  "model_name": "PyTorch FastText (EmbeddingBag)",
++  "model_run_id": "5d633ed9f5aa41cf964dc39866490364",
++  "dataset_name": "Tobi-Bueck/customer-support-tickets (en, 6 queues, deduplicated)",
++  "dataset_split": "held-out test (20% stratified, seed=42)",
++  "evaluated_records": 4257,
++  "num_classes": 6,
++  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
++  "labels": [
++    "Billing and Payments",
++    "Customer Service",
++    "IT Support",
++    "Product Support",
++    "Returns and Exchanges",
++    "Technical Support"
++  ],
++  "matrix": [
++    [
++      382,
++      36,
++      8,
++      14,
++      5,
++      39
++    ],
++    [
++      24,
++      342,
++      34,
++      125,
++      16,
++      173
++    ],
++    [
++      8,
++      46,
++      235,
++      56,
++      7,
++      215
++    ],
++    [
++      12,
++      123,
++      51,
++      399,
++      18,
++      283
++    ],
++    [
++      15,
++      39,
++      16,
++      49,
++      70,
++      45
++    ],
++    [
++      20,
++      115,
++      102,
++      184,
++      27,
++      924
++    ]
++  ],
++  "normalized_matrix": [
++    [
++      0.789256,
++      0.07438,
++      0.016529,
++      0.028926,
++      0.010331,
++      0.080579
++    ],
++    [
++      0.033613,
++      0.478992,
++      0.047619,
++      0.17507,
++      0.022409,
++      0.242297
++    ],
++    [
++      0.014109,
++      0.081129,
++      0.414462,
++      0.098765,
++      0.012346,
++      0.379189
++    ],
++    [
++      0.013544,
++      0.138826,
++      0.057562,
++      0.450339,
++      0.020316,
++      0.319413
++    ],
++    [
++      0.064103,
++      0.166667,
++      0.068376,
++      0.209402,
++      0.299145,
++      0.192308
++    ],
++    [
++      0.014577,
++      0.083819,
++      0.074344,
++      0.134111,
++      0.019679,
++      0.673469
++    ]
++  ],
++  "overall": {
++    "accuracy": 0.5525017618040874,
++    "macro_precision": 0.5609530855023542,
++    "macro_recall": 0.5176105272443965,
++    "macro_f1": 0.5331219109404189,
++    "weighted_f1": 0.5473744852145614,
++    "correct_predictions": 2352,
++    "incorrect_predictions": 1905,
++    "best_epoch": 10,
++    "best_val_macro_f1": 0.5271659133906895
++  },
++  "per_class": [
++    {
++      "queue": "Billing and Payments",
++      "precision": 0.828633,
++      "recall": 0.789256,
++      "f1_score": 0.808466,
++      "support": 484
++    },
++    {
++      "queue": "Customer Service",
++      "precision": 0.487874,
++      "recall": 0.478992,
++      "f1_score": 0.483392,
++      "support": 714
++    },
++    {
++      "queue": "IT Support",
++      "precision": 0.526906,
++      "recall": 0.414462,
++      "f1_score": 0.463968,
++      "support": 567
++    },
++    {
++      "queue": "Product Support",
++      "precision": 0.482467,
++      "recall": 0.450339,
++      "f1_score": 0.465849,
++      "support": 886
++    },
++    {
++      "queue": "Returns and Exchanges",
++      "precision": 0.48951,
++      "recall": 0.299145,
++      "f1_score": 0.371353,
++      "support": 234
++    },
++    {
++      "queue": "Technical Support",
++      "precision": 0.550328,
++      "recall": 0.673469,
++      "f1_score": 0.605703,
++      "support": 1372
++    }
++  ],
++  "top_confused_pairs": [
++    {
++      "actual_queue": "Product Support",
++      "predicted_queue": "Technical Support",
++      "count": 283,
++      "actual_support": 886,
++      "percent_of_actual": 31.94
++    },
++    {
++      "actual_queue": "IT Support",
++      "predicted_queue": "Technical Support",
++      "count": 215,
++      "actual_support": 567,
++      "percent_of_actual": 37.92
++    },
++    {
++      "actual_queue": "Technical Support",
++      "predicted_queue": "Product Support",
++      "count": 184,
++      "actual_support": 1372,
++      "percent_of_actual": 13.41
++    },
++    {
++      "actual_queue": "Customer Service",
++      "predicted_queue": "Technical Support",
++      "count": 173,
++      "actual_support": 714,
++      "percent_of_actual": 24.23
++    },
++    {
++      "actual_queue": "Customer Service",
++      "predicted_queue": "Product Support",
++      "count": 125,
++      "actual_support": 714,
++      "percent_of_actual": 17.51
++    },
++    {
++      "actual_queue": "Product Support",
++      "predicted_queue": "Customer Service",
++      "count": 123,
++      "actual_support": 886,
++      "percent_of_actual": 13.88
++    },
++    {
++      "actual_queue": "Technical Support",
++      "predicted_queue": "Customer Service",
++      "count": 115,
++      "actual_support": 1372,
++      "percent_of_actual": 8.38
++    },
++    {
++      "actual_queue": "Technical Support",
++      "predicted_queue": "IT Support",
++      "count": 102,
++      "actual_support": 1372,
++      "percent_of_actual": 7.43
++    },
++    {
++      "actual_queue": "IT Support",
++      "predicted_queue": "Product Support",
++      "count": 56,
++      "actual_support": 567,
++      "percent_of_actual": 9.88
++    },
++    {
++      "actual_queue": "Product Support",
++      "predicted_queue": "IT Support",
++      "count": 51,
++      "actual_support": 886,
++      "percent_of_actual": 5.76
++    }
++  ],
++  "confidence_threshold_analysis": {
++    "threshold": 0.6,
++    "total_samples": 4257,
++    "auto_routed_count": 2348,
++    "auto_routed_percent": 55.16,
++    "auto_routed_accuracy": 0.6857,
++    "manual_review_count": 1909,
++    "manual_review_percent": 44.84,
++    "manual_review_raw_accuracy": 0.3887,
++    "median_latency_ms": 0.457,
++    "p95_latency_ms": 3.404
++  },
++  "artifact_provenance": {
++    "model_pt_sha256": "b69a6a72f089734f3d317985c1dfba04b2d9f84c2a844c367880be2d9b546e05",
++    "featurizer_json_sha256": "1fad21d5e1f7f774932167918dd5bf479af7e7c77c5b0c43318646b85dd98ebd",
++    "config_json_sha256": "92adac75724d8082aaa925ff07313a65290c3d12616a2873580845462ac4c5aa",
++    "dvc_manifest": "8c/ef1d232fe38ac7feb5b04fe1165712.dir",
++    "metrics_file_verified_match": true
++  }
++}
+\ No newline at end of file
+diff --git a/frontend/src/data/model_comparison.json b/frontend/src/data/model_comparison.json
+new file mode 100644
+index 0000000..ecdd01d
+--- /dev/null
++++ b/frontend/src/data/model_comparison.json
+@@ -0,0 +1,31 @@
++{
++  "dataset_split": "held-out test (4,257 records)",
++  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
++  "models": [
++    {
++      "id": "baseline",
++      "name": "TF-IDF + Logistic Regression",
++      "mlflow_run_id": "284fc18f63114da29c0e720844d46f8c",
++      "test_accuracy": 0.5586093493070238,
++      "test_macro_f1": 0.49571954685422126,
++      "train_seconds": 27.053921699523926,
++      "confusion_matrix_available": false,
++      "note": "Serialized scikit-learn pipeline and per-sample test predictions were not stored by src/baseline.py; aggregate metrics verified from metrics/baseline.json and MLflow."
++    },
++    {
++      "id": "fasttext",
++      "name": "PyTorch FastText (EmbeddingBag)",
++      "mlflow_run_id": "5d633ed9f5aa41cf964dc39866490364",
++      "test_accuracy": 0.5525017618040874,
++      "test_macro_f1": 0.5331219109404189,
++      "macro_precision": 0.5609530855023542,
++      "macro_recall": 0.5176105272443965,
++      "weighted_f1": 0.5473744852145614,
++      "val_accuracy": 0.543746330005872,
++      "val_macro_f1": 0.5271659133906895,
++      "best_epoch": 10,
++      "train_seconds": 162.44321465492249,
++      "confusion_matrix_available": true
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/frontend/src/pages/ModelPerformance.jsx b/frontend/src/pages/ModelPerformance.jsx
+new file mode 100644
+index 0000000..0d9ed0b
+--- /dev/null
++++ b/frontend/src/pages/ModelPerformance.jsx
+@@ -0,0 +1,652 @@
++import { useState } from "react";
++import {
++  CheckCircle2,
++  XCircle,
++  Layers,
++  Target,
++  Activity,
++  Gauge,
++  Download,
++  Info,
++  AlertTriangle,
++  ShieldCheck,
++  Database,
++} from "lucide-react";
++import {
++  ResponsiveContainer,
++  BarChart,
++  Bar,
++  XAxis,
++  YAxis,
++  Tooltip,
++  CartesianGrid,
++  Legend,
++} from "recharts";
++
++import cmData from "../data/fasttext_confusion_matrix.json";
++import reportData from "../data/fasttext_classification_report.json";
++import comparisonData from "../data/model_comparison.json";
++
++const SHORT_LABELS = {
++  "Billing and Payments": "Billing",
++  "Customer Service": "Cust. Service",
++  "IT Support": "IT Support",
++  "Product Support": "Product",
++  "Returns and Exchanges": "Returns",
++  "Technical Support": "Technical",
++};
++
++function fmtPct(value, digits = 2) {
++  if (value == null || Number.isNaN(value)) return "—";
++  return `${(value * 100).toFixed(digits)}%`;
++}
++
++function getHeatmapColors(value, maxVal, isDiagonal) {
++  const ratio = maxVal > 0 ? Math.min(1, Math.max(0, value / maxVal)) : 0;
++  if (isDiagonal) {
++    const alpha = 0.22 + ratio * 0.72;
++    return {
++      backgroundColor: `rgba(37, 99, 235, ${alpha.toFixed(3)})`,
++      color: ratio > 0.45 ? "#ffffff" : "#172033",
++    };
++  }
++  const alpha = value === 0 ? 0.02 : 0.07 + ratio * 0.62;
++  return {
++    backgroundColor: `rgba(59, 130, 246, ${alpha.toFixed(3)})`,
++    color: ratio > 0.56 ? "#ffffff" : "#1e293b",
++  };
++}
++
++function KpiCard({ title, value, subtitle, icon: Icon }) {
++  return (
++    <div className="metric-card">
++      <div className="metric-top">
++        <span>{title}</span>
++        <div className="metric-icon">
++          <Icon size={18} />
++        </div>
++      </div>
++      <strong className="metric-value">{value}</strong>
++      <span className="metric-subtitle">{subtitle}</span>
++    </div>
++  );
++}
++
++export default function ModelPerformance() {
++  const [matrixMode, setMatrixMode] = useState("counts");
++  const [selectedModelId, setSelectedModelId] = useState("fasttext");
++  const [activeCell, setActiveCell] = useState(null);
++
++  const overall = cmData.overall;
++  const labels = cmData.labels;
++  const rawMatrix = cmData.matrix;
++  const normMatrix = cmData.normalized_matrix;
++  const activeMatrix = matrixMode === "counts" ? rawMatrix : normMatrix;
++  const maxVal =
++    matrixMode === "counts"
++      ? Math.max(...rawMatrix.flat())
++      : 1.0;
++
++  const classChartData = cmData.per_class.map((item) => ({
++    name: SHORT_LABELS[item.queue] || item.queue,
++    fullName: item.queue,
++    Precision: Number((item.precision * 100).toFixed(2)),
++    Recall: Number((item.recall * 100).toFixed(2)),
++    "F1-Score": Number((item.f1_score * 100).toFixed(2)),
++  }));
++
++  const baselineModel = comparisonData.models.find((m) => m.id === "baseline");
++  const fasttextModel = comparisonData.models.find((m) => m.id === "fasttext");
++  const modelComparisonChart = [
++    {
++      metric: "Test Accuracy (%)",
++      Baseline: Number(((baselineModel?.test_accuracy || 0) * 100).toFixed(2)),
++      FastText: Number(((fasttextModel?.test_accuracy || 0) * 100).toFixed(2)),
++    },
++    {
++      metric: "Macro F1-Score (%)",
++      Baseline: Number(((baselineModel?.test_macro_f1 || 0) * 100).toFixed(2)),
++      FastText: Number(((fasttextModel?.test_macro_f1 || 0) * 100).toFixed(2)),
++    },
++  ];
++
++  const thresholdInfo = cmData.confidence_threshold_analysis;
++
++  function downloadAggregateResults() {
++    const blob = new Blob([JSON.stringify(cmData, null, 2)], {
++      type: "application/json",
++    });
++    const url = URL.createObjectURL(blob);
++    const a = document.createElement("a");
++    a.href = url;
++    a.download = "fasttext_evaluation_summary.json";
++    a.click();
++    URL.revokeObjectURL(url);
++  }
++
++  function downloadClassificationCsv() {
++    const header = ["Category", "Precision", "Recall", "F1-Score", "Test Samples"];
++    const rows = cmData.per_class.map((row) => [
++      `"${row.queue}"`,
++      row.precision.toFixed(6),
++      row.recall.toFixed(6),
++      row.f1_score.toFixed(6),
++      row.support,
++    ]);
++    rows.push([
++      '"Macro Avg"',
++      overall.macro_precision.toFixed(6),
++      overall.macro_recall.toFixed(6),
++      overall.macro_f1.toFixed(6),
++      cmData.evaluated_records,
++    ]);
++    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
++    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
++    const url = URL.createObjectURL(blob);
++    const a = document.createElement("a");
++    a.href = url;
++    a.download = "fasttext_classification_report.csv";
++    a.click();
++    URL.revokeObjectURL(url);
++  }
++
++  const pngHref =
++    matrixMode === "counts"
++      ? "/evaluation/fasttext_confusion_matrix.png"
++      : "/evaluation/fasttext_normalized_matrix.png";
++
++  return (
++    <div className="model-performance-page">
++      <div className="dashboard-heading">
++        <div>
++          <span className="eyebrow">OFFLINE HELD-OUT MODEL EVALUATION</span>
++          <h2>Model Performance &amp; Evaluation</h2>
++          <p>
++            Understand how TicketRouter classifies customer support tickets
++            using held-out evaluation data.
++          </p>
++        </div>
++
++        <div className="eval-badge-pill">
++          <ShieldCheck size={16} />
++          <span>Offline Held-Out Evaluation (N = {cmData.evaluated_records.toLocaleString()})</span>
++        </div>
++      </div>
++
++      {/* Section 1: Performance Overview */}
++      <div className="eval-metrics-grid">
++        <KpiCard
++          title="Test Accuracy"
++          value={fmtPct(overall.accuracy)}
++          subtitle="Held-out raw top-1 accuracy"
++          icon={Target}
++        />
++        <KpiCard
++          title="Macro F1-Score"
++          value={fmtPct(overall.macro_f1)}
++          subtitle="Unweighted mean across 6 queues"
++          icon={Activity}
++        />
++        <KpiCard
++          title="Macro Precision"
++          value={fmtPct(overall.macro_precision)}
++          subtitle="Average class precision"
++          icon={Gauge}
++        />
++        <KpiCard
++          title="Macro Recall"
++          value={fmtPct(overall.macro_recall)}
++          subtitle="Average class recall"
++          icon={Layers}
++        />
++        <KpiCard
++          title="Test Samples"
++          value={cmData.evaluated_records.toLocaleString()}
++          subtitle="20% stratified held-out split"
++          icon={Database}
++        />
++        <KpiCard
++          title="Support Queues"
++          value={cmData.num_classes}
++          subtitle="English customer ticket classes"
++          icon={Layers}
++        />
++        <KpiCard
++          title="Correct Predictions"
++          value={overall.correct_predictions.toLocaleString()}
++          subtitle="Diagonal matrix sum"
++          icon={CheckCircle2}
++        />
++        <KpiCard
++          title="Incorrect Predictions"
++          value={overall.incorrect_predictions.toLocaleString()}
++          subtitle="Off-diagonal errors"
++          icon={XCircle}
++        />
++      </div>
++
++      {thresholdInfo && (
++        <div className="threshold-banner">
++          <Info size={18} />
++          <div>
++            <strong>Confidence Threshold Impact ({thresholdInfo.threshold.toFixed(2)} Manual Review Rule):</strong>{" "}
++            <span>
++              In live FastAPI serving, tickets with confidence &ge; 0.60 ({thresholdInfo.auto_routed_count.toLocaleString()} /{" "}
++              {thresholdInfo.total_samples.toLocaleString()}, {thresholdInfo.auto_routed_percent}%) auto-route at{" "}
++              <b>{fmtPct(thresholdInfo.auto_routed_accuracy)}</b> accuracy, while uncertain predictions ({thresholdInfo.manual_review_count.toLocaleString()},{" "}
++              {thresholdInfo.manual_review_percent}%, raw accuracy {fmtPct(thresholdInfo.manual_review_raw_accuracy)}) safely divert to{" "}
++              <b>Manual Review</b>. The matrix below evaluates raw top-1 predictions across all {cmData.evaluated_records.toLocaleString()} test tickets.
++            </span>
++          </div>
++        </div>
++      )}
++
++      {/* Section 2: Interactive 6x6 Confusion Matrix */}
++      <section className="content-card">
++        <div className="cm-toolbar">
++          <div>
++            <h3>Interactive 6 &times; 6 Confusion Matrix</h3>
++            <p>
++              Actual support queues on the vertical axis vs predicted queues on the
++              horizontal axis. Hover or tap any cell to inspect exact counts and row rates.
++            </p>
++          </div>
++
++          <div className="cm-controls">
++            <select
++              aria-label="Select evaluated model"
++              className="cm-model-select"
++              value={selectedModelId}
++              onChange={(e) => setSelectedModelId(e.target.value)}
++            >
++              <option value="fasttext">PyTorch FastText (EmbeddingBag)</option>
++              <option value="baseline" disabled>
++                TF-IDF + Logistic Regression (Matrix Unavailable)
++              </option>
++            </select>
++
++            <div className="cm-toggle-group" role="group" aria-label="Confusion matrix view mode">
++              <button
++                type="button"
++                className={matrixMode === "counts" ? "active" : ""}
++                onClick={() => setMatrixMode("counts")}
++              >
++                Counts
++              </button>
++              <button
++                type="button"
++                className={matrixMode === "normalized" ? "active" : ""}
++                onClick={() => setMatrixMode("normalized")}
++              >
++                Percentages (%)
++              </button>
++            </div>
++          </div>
++        </div>
++
++        <div className="cm-actions-row">
++          <div className="cm-legend">
++            <span>Low</span>
++            <div className="cm-legend-bar" />
++            <span>{matrixMode === "counts" ? `${maxVal} tickets` : "100% of actual"}</span>
++            <span className="cm-diag-chip">Diagonal = Correct Predictions</span>
++          </div>
++
++          <div className="cm-downloads">
++            <a href={pngHref} download className="eval-btn" title="Download high-resolution confusion matrix image">
++              <Download size={14} /> Confusion Matrix (PNG)
++            </a>
++            <button type="button" onClick={downloadClassificationCsv} className="eval-btn" title="Download per-category classification report CSV">
++              <Download size={14} /> Classification Report (CSV)
++            </button>
++            <button type="button" onClick={downloadAggregateResults} className="eval-btn" title="Download aggregate evaluation results JSON">
++              <Download size={14} /> Aggregate Results (JSON)
++            </button>
++          </div>
++        </div>
++
++        <div className="cm-axis-note">Predicted Support Queue &rarr;</div>
++        <div className="cm-matrix-scroll">
++          <table className="cm-grid-table" aria-label="6 by 6 Confusion Matrix">
++            <thead>
++              <tr>
++                <th className="cm-corner-cell">Actual &darr; / Predicted &rarr;</th>
++                {labels.map((lbl) => (
++                  <th key={lbl} scope="col" title={lbl}>
++                    {lbl}
++                  </th>
++                ))}
++              </tr>
++            </thead>
++            <tbody>
++              {labels.map((actualLbl, i) => {
++                const rowSupport = rawMatrix[i].reduce((a, b) => a + b, 0);
++                return (
++                  <tr key={actualLbl}>
++                    <th scope="row" className="cm-row-header" title={`${actualLbl} (Support: ${rowSupport})`}>
++                      <span>{actualLbl}</span>
++                      <small>n = {rowSupport}</small>
++                    </th>
++                    {labels.map((predLbl, j) => {
++                      const rawCount = rawMatrix[i][j];
++                      const normPct = normMatrix[i][j];
++                      const val = activeMatrix[i][j];
++                      const isDiag = i === j;
++                      const style = getHeatmapColors(val, maxVal, isDiag);
++                      const isSelected =
++                        activeCell && activeCell.i === i && activeCell.j === j;
++                      return (
++                        <td
++                          key={predLbl}
++                          style={style}
++                          tabIndex={0}
++                          className={`cm-cell ${isDiag ? "cm-cell-diag" : ""} ${
++                            isSelected ? "cm-cell-active" : ""
++                          }`}
++                          title={`Actual: ${actualLbl} | Predicted: ${predLbl} | Count: ${rawCount} (${(
++                            normPct * 100
++                          ).toFixed(2)}% of actual)`}
++                          onMouseEnter={() =>
++                            setActiveCell({
++                              i,
++                              j,
++                              actualLbl,
++                              predLbl,
++                              rawCount,
++                              normPct,
++                              rowSupport,
++                              isDiag,
++                            })
++                          }
++                          onFocus={() =>
++                            setActiveCell({
++                              i,
++                              j,
++                              actualLbl,
++                              predLbl,
++                              rawCount,
++                              normPct,
++                              rowSupport,
++                              isDiag,
++                            })
++                          }
++                          onClick={() =>
++                            setActiveCell({
++                              i,
++                              j,
++                              actualLbl,
++                              predLbl,
++                              rawCount,
++                              normPct,
++                              rowSupport,
++                              isDiag,
++                            })
++                          }
++                        >
++                          <div className="cm-cell-main">
++                            {matrixMode === "counts"
++                              ? rawCount
++                              : `${(normPct * 100).toFixed(1)}%`}
++                          </div>
++                          <div className="cm-cell-sub">
++                            {matrixMode === "counts"
++                              ? `${(normPct * 100).toFixed(1)}%`
++                              : `${rawCount} tkt`}
++                          </div>
++                        </td>
++                      );
++                    })}
++                  </tr>
++                );
++              })}
++            </tbody>
++          </table>
++        </div>
++
++        <div className="cm-inspector" aria-live="polite">
++          {activeCell ? (
++            <div className="cm-inspector-fields">
++              <span className={`cm-status-pill ${activeCell.isDiag ? "ok" : "err"}`}>
++                {activeCell.isDiag ? "Diagonal (Correct)" : "Off-Diagonal (Incorrect)"}
++              </span>
++              <span>
++                Actual category: <b>{activeCell.actualLbl}</b>
++              </span>
++              <span>
++                Predicted category: <b>{activeCell.predLbl}</b>
++              </span>
++              <span>
++                Number of tickets: <b>{activeCell.rawCount.toLocaleString()}</b>
++              </span>
++              <span>
++                Percentage: <b>{(activeCell.normPct * 100).toFixed(2)}%</b>
++              </span>
++            </div>
++          ) : (
++            <span className="cm-inspector-hint">
++              Hover or tap any matrix cell to view: Actual category, Predicted category, Number of tickets, and Percentage.
++            </span>
++          )}
++        </div>
++      </section>
++
++      {/* Section 3: Class-Wise Performance */}
++      <div className="eval-two-col">
++        <section className="content-card">
++          <div className="card-heading">
++            <div>
++              <h3>Class-Wise Classification Metrics</h3>
++              <p>Precision, recall, F1-score, and held-out test support by queue</p>
++            </div>
++            <span className="card-tag">6 queues</span>
++          </div>
++
++          <div className="table-scroll">
++            <table className="ticket-table">
++              <thead>
++                <tr>
++                  <th>Category</th>
++                  <th>Precision</th>
++                  <th>Recall</th>
++                  <th>F1-Score</th>
++                  <th>Test Samples</th>
++                </tr>
++              </thead>
++              <tbody>
++                {cmData.per_class.map((row) => (
++                  <tr key={row.queue}>
++                    <td>
++                      <strong>{row.queue}</strong>
++                    </td>
++                    <td>{fmtPct(row.precision)}</td>
++                    <td>{fmtPct(row.recall)}</td>
++                    <td>
++                      <span
++                        className={`priority ${
++                          row.f1_score >= 0.6
++                            ? "priority-low"
++                            : row.f1_score >= 0.45
++                            ? "priority-medium"
++                            : "priority-high"
++                        }`}
++                      >
++                        {fmtPct(row.f1_score)}
++                      </span>
++                    </td>
++                    <td>{row.support.toLocaleString()}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        </section>
++
++        <section className="content-card">
++          <div className="card-heading">
++            <div>
++              <h3>Per-Queue Precision, Recall &amp; F1 (%)</h3>
++              <p>Comparing strengths and class-imbalance effects across queues</p>
++            </div>
++          </div>
++
++          <div className="eval-chart-box">
++            <ResponsiveContainer width="100%" height={300}>
++              <BarChart data={classChartData} margin={{ top: 10, right: 12, left: -12, bottom: 20 }}>
++                <CartesianGrid strokeDasharray="3 3" vertical={false} />
++                <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-15} textAnchor="end" />
++                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
++                <Tooltip formatter={(v) => `${v}%`} />
++                <Legend verticalAlign="top" height={32} />
++                <Bar dataKey="Precision" fill="#3b82f6" radius={[4, 4, 0, 0]} />
++                <Bar dataKey="Recall" fill="#6366f1" radius={[4, 4, 0, 0]} />
++                <Bar dataKey="F1-Score" fill="#10b981" radius={[4, 4, 0, 0]} />
++              </BarChart>
++            </ResponsiveContainer>
++          </div>
++        </section>
++      </div>
++
++      {/* Section 4 & 5: Baseline vs FastText + Top Confused Pairs */}
++      <div className="eval-two-col">
++        <section className="content-card">
++          <div className="card-heading">
++            <div>
++              <h3>Baseline vs FastText Comparison</h3>
++              <p>Held-out test comparison ({cmData.evaluated_records.toLocaleString()} tickets)</p>
++            </div>
++            <span className="card-tag">MLflow Verified</span>
++          </div>
++
++          <div className="eval-chart-box-sm">
++            <ResponsiveContainer width="100%" height={230}>
++              <BarChart data={modelComparisonChart} margin={{ top: 8, right: 16, left: -10, bottom: 5 }}>
++                <CartesianGrid strokeDasharray="3 3" vertical={false} />
++                <XAxis dataKey="metric" tick={{ fontSize: 12 }} />
++                <YAxis domain={[0, 70]} unit="%" tick={{ fontSize: 11 }} />
++                <Tooltip formatter={(v) => `${v}%`} />
++                <Legend verticalAlign="top" height={32} />
++                <Bar dataKey="Baseline" name="TF-IDF + LogReg" fill="#94a3b8" radius={[5, 5, 0, 0]} />
++                <Bar dataKey="FastText" name="PyTorch FastText" fill="#4268d5" radius={[5, 5, 0, 0]} />
++              </BarChart>
++            </ResponsiveContainer>
++          </div>
++
++          <p className="eval-note">
++            The baseline model has slightly higher accuracy (<b>55.86%</b> vs <b>55.25%</b>).
++            FastText has better average F1-score across the six categories (<b>53.31%</b> macro F1
++            vs <b>49.57%</b>). Serialized TF-IDF baseline artifacts were not saved during training,
++            so only the PyTorch FastText confusion matrix is shown above.
++          </p>
++        </section>
++
++        <section className="content-card">
++          <div className="card-heading">
++            <div>
++              <h3>Error Analysis — Most Confused Queue Pairs</h3>
++              <p>
++                Total incorrect predictions: {overall.incorrect_predictions.toLocaleString()} of{" "}
++                {cmData.evaluated_records.toLocaleString()} test tickets
++              </p>
++            </div>
++            <span className="card-tag">Off-diagonal</span>
++          </div>
++
++          <div className="table-scroll">
++            <table className="ticket-table">
++              <thead>
++                <tr>
++                  <th>Actual Queue</th>
++                  <th>Predicted Queue</th>
++                  <th>Count</th>
++                  <th>% of Actual</th>
++                </tr>
++              </thead>
++              <tbody>
++                {cmData.top_confused_pairs.slice(0, 6).map((pair) => (
++                  <tr key={`${pair.actual_queue}-${pair.predicted_queue}`}>
++                    <td><strong>{pair.actual_queue}</strong></td>
++                    <td>{pair.predicted_queue}</td>
++                    <td>{pair.count}</td>
++                    <td>{pair.percent_of_actual.toFixed(1)}%</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++
++          <p className="eval-note">
++            <AlertTriangle size={14} className="inline-icon" />{" "}
++            <strong>Observed Confusions:</strong> Out of{" "}
++            <b>{overall.incorrect_predictions.toLocaleString()}</b> incorrect predictions, the most
++            frequent misclassifications in the held-out test split are{" "}
++            <i>Product Support</i> predicted as <i>Technical Support</i> (<b>283</b>),{" "}
++            <i>IT Support</i> predicted as <i>Technical Support</i> (<b>215</b>),{" "}
++            <i>Technical Support</i> predicted as <i>Product Support</i> (<b>184</b>), and{" "}
++            <i>Customer Service</i> predicted as <i>Technical Support</i> (<b>173</b>).
++          </p>
++        </section>
++      </div>
++
++      {/* Section 6: Simple Educational Explanation & Evaluation Provenance */}
++      <section className="content-card">
++        <div className="card-heading">
++          <div>
++            <h3>How to Read This Page &amp; Evaluation Provenance</h3>
++            <p>Simple guide to confusion matrices and artifact provenance</p>
++          </div>
++          <span className="card-tag">Offline Test Evaluation</span>
++        </div>
++
++        <div className="edu-box">
++          <ul>
++            <li>A confusion matrix shows where the model predicts correctly and where it makes mistakes.</li>
++            <li>Numbers on the diagonal represent correct predictions.</li>
++            <li>Numbers outside the diagonal represent incorrect predictions.</li>
++          </ul>
++        </div>
++
++        <div className="provenance-grid">
++          <div>
++            <b>Model Architecture</b>
++            <span>{cmData.model_name} (Best Epoch {overall.best_epoch}, Val Macro-F1 {fmtPct(overall.best_val_macro_f1)})</span>
++          </div>
++          <div>
++            <b>MLflow Run ID / Version</b>
++            <span className="mono-text">{cmData.model_run_id}</span>
++          </div>
++          <div>
++            <b>Evaluation Dataset</b>
++            <span>{cmData.dataset_name} ({cmData.dataset_split})</span>
++          </div>
++          <div>
++            <b>Test Sample Count</b>
++            <span>{cmData.evaluated_records.toLocaleString()} tickets ({cmData.num_classes} queues)</span>
++          </div>
++          <div>
++            <b>Classification Report JSON</b>
++            <span>{Object.keys(reportData.classification_report).length - 3} categories verified</span>
++          </div>
++          <div>
++            <b>Serving Inference Speed</b>
++            <span>Median {thresholdInfo?.median_latency_ms} ms · p95 {thresholdInfo?.p95_latency_ms} ms (CPU)</span>
++          </div>
++        </div>
++
++        <div className="limitations-box">
++          <strong>Offline Evaluation Notice &amp; Scope:</strong>
++          <ul>
++            <li>
++              This page shows offline test evaluation on 4,257 held-out labeled tickets — not live production accuracy.
++            </li>
++            <li>
++              Live monitoring runs separately with Evidently AI on input text length, word count, and predicted queue distributions.
++            </li>
++            <li>
++              Download options include zero raw customer ticket text or private user details.
++            </li>
++          </ul>
++        </div>
++      </section>
++    </div>
++  );
++}
+diff --git a/frontend/vite.config.js b/frontend/vite.config.js
+index d8419e3..8971a9f 100644
+--- a/frontend/vite.config.js
++++ b/frontend/vite.config.js
+@@ -5,6 +5,24 @@ export default defineConfig({
+   server: {
+     host: '0.0.0.0',
+     port: 5173,
+-    allowedHosts: true
++    allowedHosts: true,
++    proxy: {
++      '/api': {
++        target: 'http://127.0.0.1:8000',
++        changeOrigin: true,
++      },
++      '/health': {
++        target: 'http://127.0.0.1:8000',
++        changeOrigin: true,
++      },
++      '/docs': {
++        target: 'http://127.0.0.1:8000',
++        changeOrigin: true,
++      },
++      '/openapi.json': {
++        target: 'http://127.0.0.1:8000',
++        changeOrigin: true,
++      },
++    }
+   }
+ })
+diff --git a/mlflow_deployment/Dockerfile b/mlflow_deployment/Dockerfile
+new file mode 100644
+index 0000000..21af57a
+--- /dev/null
++++ b/mlflow_deployment/Dockerfile
+@@ -0,0 +1,24 @@
++FROM python:3.11-slim
++
++WORKDIR /app
++
++ENV PYTHONUNBUFFERED=1
++ENV PYTHONDONTWRITEBYTECODE=1
++
++COPY requirements.txt .
++RUN pip install --no-cache-dir -r requirements.txt
++
++COPY scripts/ ./scripts/
++COPY seed/ ./seed/
++COPY readonly_gateway.py start.sh ./
++
++RUN sed -i 's/\r$//' /app/start.sh && \
++    chmod +x /app/start.sh && \
++    python /app/scripts/verify_database.py --seed /app/seed/mlflow-deployment.db --verify-only
++
++EXPOSE 5001
++
++HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
++  CMD python -c "import os, urllib.request; p = os.getenv('PORT', '5001'); r = urllib.request.urlopen(f'http://127.0.0.1:{p}/health', timeout=5); exit(0 if r.status == 200 else 1)"
++
++CMD ["/app/start.sh"]
+diff --git a/mlflow_deployment/readonly_gateway.py b/mlflow_deployment/readonly_gateway.py
+new file mode 100644
+index 0000000..314a04e
+--- /dev/null
++++ b/mlflow_deployment/readonly_gateway.py
+@@ -0,0 +1,412 @@
++import os
++import posixpath
++import re
++import sqlite3
++import threading
++from contextlib import asynccontextmanager
++from io import BytesIO
++from pathlib import Path
++from urllib.parse import unquote, urlparse
++
++import httpx
++from fastapi import FastAPI, Request, Response
++from fastapi.responses import HTMLResponse, JSONResponse
++
++UPSTREAM_URL = os.getenv("MLFLOW_INTERNAL_URL", "http://127.0.0.1:5005").rstrip("/")
++EMBEDDED_WSGI = os.getenv("MLFLOW_EMBEDDED_WSGI", "0") == "1"
++RUNTIME_DB = Path(os.getenv("MLFLOW_RUNTIME_DB", "/tmp/mlflow-runtime.db"))
++EXPECTED_RUNS = 6
++
++# Allowed HTTP methods in fail-closed read-only mode
++ALLOWED_METHODS = {"GET", "HEAD", "POST"}
++
++# Explicit allowlist of exact read-only POST endpoints used by MLflow 3.19.0 UI
++ALLOWED_POST_PATHS = {
++    "/ajax-api/2.0/mlflow/experiments/search",
++    "/ajax-api/2.0/mlflow/experiments/search-datasets",
++    "/ajax-api/2.0/mlflow/runs/search",
++    "/ajax-api/2.0/mlflow/logged-models/search",
++    "/ajax-api/2.0/mlflow/traces/search",
++    "/ajax-api/2.0/mlflow/metrics/get-history-bulk-interval",
++    "/ajax-api/2.0/mlflow/metrics/get-history-bulk",
++    "/ajax-api/2.0/mlflow/registered-models/get-latest-versions",
++    "/ajax-api/3.0/mlflow/datasets/search",
++    "/api/2.0/mlflow/experiments/search",
++    "/api/2.0/mlflow/runs/search",
++    "/api/2.0/mlflow/logged-models/search",
++    "/api/2.0/mlflow/metrics/get-history-bulk-interval",
++    "/api/2.0/mlflow/registered-models/get-latest-versions",
++    "/graphql",
++}
++
++# Explicit allowlist of GET API routes (never matches write or artifact download endpoints)
++ALLOWED_GET_API_PATHS = {
++    "/health",
++    "/version",
++    "/ajax-api/2.0/mlflow/experiments/get",
++    "/ajax-api/2.0/mlflow/experiments/get-by-name",
++    "/ajax-api/2.0/mlflow/experiments/search",
++    "/ajax-api/2.0/mlflow/runs/get",
++    "/ajax-api/2.0/mlflow/metrics/get-history",
++    "/ajax-api/2.0/mlflow/metrics/get-history-bulk",
++    "/ajax-api/2.0/mlflow/metrics/get-history-bulk-interval",
++    "/ajax-api/2.0/mlflow/registered-models/search",
++    "/ajax-api/2.0/mlflow/registered-models/get",
++    "/ajax-api/2.0/mlflow/registered-models/get-latest-versions",
++    "/ajax-api/2.0/mlflow/registered-models/alias",
++    "/ajax-api/2.0/mlflow/model-versions/search",
++    "/ajax-api/2.0/mlflow/model-versions/get",
++    "/ajax-api/2.0/mlflow/logged-models/search",
++    "/ajax-api/2.0/mlflow/traces",
++    "/ajax-api/2.0/mlflow/traces/get",
++    "/ajax-api/2.0/mlflow/unified-traces",
++    "/ajax-api/2.0/mlflow/server-info",
++    "/ajax-api/2.0/mlflow/ui-telemetry",
++    "/ajax-api/3.0/mlflow/server-info",
++    "/ajax-api/3.0/mlflow/ui-telemetry",
++    "/ajax-api/3.0/mlflow/workspaces",
++    "/ajax-api/3.0/mlflow/datasets/search",
++    "/api/2.0/mlflow/experiments/get",
++    "/api/2.0/mlflow/experiments/get-by-name",
++    "/api/2.0/mlflow/experiments/search",
++    "/api/2.0/mlflow/runs/get",
++    "/api/2.0/mlflow/metrics/get-history",
++    "/api/2.0/mlflow/metrics/get-history-bulk-interval",
++    "/api/2.0/mlflow/registered-models/search",
++    "/api/2.0/mlflow/registered-models/get",
++    "/api/2.0/mlflow/model-versions/search",
++    "/api/2.0/mlflow/model-versions/get",
++    "/api/3.0/mlflow/server-info",
++}
++
++# Explicit blocklist substrings (defense in depth against artifact / secret / admin routes)
++BLOCKED_SUBSTRINGS = (
++    "/artifacts",
++    "get-artifact",
++    "upload-artifact",
++    "presigned",
++    "mlflow-artifacts",
++    "/gateway/",
++    "/webhooks",
++    "/secrets",
++    "/create",
++    "/delete",
++    "/update",
++    "/restore",
++    "/log-",
++    "/set-tag",
++    "/rename",
++    "/transition-stage",
++    "/prompt-optimization",
++    "/scorers",
++    "/review-queues",
++    "/demo/",
++)
++
++GRAPHQL_MUTATION_RE = re.compile(r"\bmutation\b", re.IGNORECASE)
++SAFE_UI_ROOTS = ("/", "/favicon.ico", "/manifest.json")
++SAFE_UI_PREFIXES = ("/static-files/", "/assets/", "/experiments", "/models", "/prompts", "/compare-experiments")
++
++HOP_BY_HOP_HEADERS = {
++    "connection",
++    "keep-alive",
++    "proxy-authenticate",
++    "proxy-authorization",
++    "te",
++    "trailers",
++    "transfer-encoding",
++    "upgrade",
++    "host",
++    "content-length",
++}
++
++
++def normalize_and_validate_path(raw_path: str) -> str | None:
++    decoded = unquote(raw_path)
++    if "\x00" in decoded or "\\" in decoded or ".." in decoded.split("/"):
++        return None
++    norm = posixpath.normpath("/" + decoded.lstrip("/"))
++    if raw_path.endswith("/") and norm != "/":
++        norm += "/"
++    return norm
++
++
++def is_blocked_path(norm_path: str) -> bool:
++    lower = norm_path.lower()
++    return any(tok in lower for tok in BLOCKED_SUBSTRINGS)
++
++
++def is_allowed_get(norm_path: str) -> bool:
++    if is_blocked_path(norm_path):
++        return False
++    if norm_path in ALLOWED_GET_API_PATHS:
++        return True
++    if norm_path in SAFE_UI_ROOTS:
++        return True
++    if any(norm_path == p.rstrip("/") or norm_path.startswith(p) for p in SAFE_UI_PREFIXES):
++        return True
++    if re.fullmatch(r"/(?:ajax-)?api/2\.0/mlflow/logged-models/[a-zA-Z0-9_-]+", norm_path):
++        return True
++    return False
++
++
++def forbidden_response(reason: str) -> JSONResponse:
++    return JSONResponse(
++        status_code=403,
++        content={"error_code": "PERMISSION_DENIED", "detail": reason},
++    )
++
++
++def _call_flask_wsgi(flask_app, method: str, path: str, query_string: bytes, headers: dict[str, str], body: bytes):
++    """Execute Flask WSGI app synchronously after fail-closed ASGI validation."""
++    environ = {
++        "REQUEST_METHOD": method,
++        "SCRIPT_NAME": "",
++        "PATH_INFO": path,
++        "QUERY_STRING": query_string.decode("latin-1"),
++        "SERVER_NAME": "127.0.0.1",
++        "SERVER_PORT": "5001",
++        "SERVER_PROTOCOL": "HTTP/1.1",
++        "wsgi.version": (1, 0),
++        "wsgi.url_scheme": "http",
++        "wsgi.input": BytesIO(body),
++        "wsgi.errors": BytesIO(),
++        "wsgi.multithread": True,
++        "wsgi.multiprocess": False,
++        "wsgi.run_once": False,
++        "CONTENT_LENGTH": str(len(body)),
++        "HTTP_HOST": "127.0.0.1:5001",
++    }
++    for k, v in headers.items():
++        kl = k.lower()
++        if kl == "content-type":
++            environ["CONTENT_TYPE"] = v
++        elif kl not in {"host", "content-length", "origin", "referer"}:
++            environ["HTTP_" + kl.upper().replace("-", "_")] = v
++    if method == "POST":
++        environ["HTTP_ORIGIN"] = "http://127.0.0.1:5001"
++
++    captured = {}
++
++    def start_response(status, response_headers, exc_info=None):
++        captured["status"] = int(status.split(" ", 1)[0])
++        captured["headers"] = response_headers
++
++    chunks = flask_app(environ, start_response)
++    try:
++        content = b"".join(chunks)
++    finally:
++        if hasattr(chunks, "close"):
++            chunks.close()
++
++    resp_headers = {
++        k: v for k, v in captured.get("headers", [])
++        if k.lower() not in HOP_BY_HOP_HEADERS and k.lower() != "content-encoding"
++    }
++    resp_headers["X-TicketRouter-MLflow-Mode"] = "read-only"
++    return Response(
++        content=content,
++        status_code=captured.get("status", 500),
++        headers=resp_headers,
++    )
++
++
++def _warm_embedded_mlflow(app: FastAPI) -> None:
++    """Load embedded MLflow Flask WSGI app in background so Uvicorn binds $PORT immediately."""
++    try:
++        db_uri = f"sqlite:///{RUNTIME_DB}"
++        os.environ.setdefault("_MLFLOW_SERVER_FILE_STORE", db_uri)
++        os.environ.setdefault("_MLFLOW_SERVER_REGISTRY_STORE", db_uri)
++        os.environ.setdefault("_MLFLOW_SERVER_ARTIFACT_ROOT", "mlflow-artifacts:/")
++        os.environ.setdefault("_MLFLOW_SERVER_SERVE_ARTIFACTS", "false")
++        os.environ.setdefault("MLFLOW_SERVER_ENABLE_JOB_EXECUTION", "false")
++        os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
++
++        from mlflow.server import app as mlflow_flask_app
++        from mlflow.server import handlers as mlflow_handlers
++        from mlflow.server.handlers import build_server_info_payload
++
++        mlflow_handlers._get_tracking_store()
++        mlflow_handlers._get_model_registry_store()
++        app.state.server_info_builder = build_server_info_payload
++        app.state.embedded_flask = mlflow_flask_app
++    except Exception as exc:
++        app.state.embedded_error = str(exc)
++
++
++@asynccontextmanager
++async def lifespan(app: FastAPI):
++    app.state.embedded_flask = None
++    app.state.server_info_builder = None
++    app.state.embedded_error = None
++    app.state.http = None
++    if EMBEDDED_WSGI:
++        loader = threading.Thread(
++            target=_warm_embedded_mlflow,
++            args=(app,),
++            name="mlflow-wsgi-loader",
++            daemon=True,
++        )
++        loader.start()
++        yield
++    else:
++        app.state.http = httpx.AsyncClient(
++            base_url=UPSTREAM_URL,
++            timeout=httpx.Timeout(30.0, connect=5.0),
++            follow_redirects=False,
++        )
++        try:
++            yield
++        finally:
++            await app.state.http.aclose()
++
++
++app = FastAPI(
++    title="TicketRouter Read-Only MLflow Gateway",
++    docs_url=None,
++    redoc_url=None,
++    openapi_url=None,
++    lifespan=lifespan,
++)
++
++
++@app.get("/health")
++@app.get("/healthz")
++async def gateway_health():
++    db_runs = 0
++    db_ok = False
++    try:
++        uri = RUNTIME_DB.resolve().as_uri() + "?mode=ro"
++        with sqlite3.connect(uri, uri=True) as conn:
++            db_ok = conn.execute("PRAGMA integrity_check").fetchone() == ("ok",)
++            db_runs = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
++    except Exception:
++        db_ok = False
++
++    upstream_ok = False
++    if EMBEDDED_WSGI:
++        upstream_ok = app.state.embedded_flask is not None
++    elif app.state.http is not None:
++        try:
++            upstream_resp = await app.state.http.get("/health")
++            upstream_ok = upstream_resp.status_code == 200
++        except Exception:
++            upstream_ok = False
++
++    healthy = db_ok and upstream_ok and db_runs == EXPECTED_RUNS
++    return JSONResponse(
++        status_code=200 if healthy else 503,
++        content={
++            "status": "healthy" if healthy else "degraded",
++            "mode": "read-only",
++            "experiment": "ticket-router",
++            "runs_verified": db_runs,
++            "db_integrity": db_ok,
++            "upstream_mlflow": upstream_ok,
++        },
++    )
++
++
++@app.api_route("/{full_path:path}", methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
++async def proxy_readonly(request: Request, full_path: str):
++    method = request.method.upper()
++    if method not in ALLOWED_METHODS:
++        return forbidden_response(f"HTTP method '{method}' is disabled on this read-only MLflow dashboard.")
++
++    norm_path = normalize_and_validate_path(request.url.path)
++    if norm_path is None:
++        return forbidden_response("Invalid request path.")
++
++    if is_blocked_path(norm_path):
++        return forbidden_response("Write, admin, secret, and artifact access routes are disabled.")
++
++    body = b""
++    if method == "POST":
++        if norm_path not in ALLOWED_POST_PATHS:
++            return forbidden_response(f"POST endpoint '{norm_path}' is not allowlisted for read-only viewing.")
++        origin_hdr = request.headers.get("origin")
++        host_hdr = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
++        if origin_hdr:
++            origin_netloc = urlparse(origin_hdr).netloc.lower()
++            if host_hdr and origin_netloc != host_hdr.split(",")[0].strip().lower():
++                return forbidden_response("Cross-origin POST requests are disabled on this read-only dashboard.")
++        body = await request.body()
++        if norm_path == "/graphql":
++            text_body = body.decode("utf-8", errors="ignore")
++            if GRAPHQL_MUTATION_RE.search(text_body):
++                return forbidden_response("GraphQL mutations are disabled on this read-only MLflow dashboard.")
++    elif not is_allowed_get(norm_path):
++        return forbidden_response(f"Path '{norm_path}' is not allowlisted on this read-only MLflow dashboard.")
++
++    if EMBEDDED_WSGI:
++        if app.state.embedded_error:
++            return JSONResponse(
++                status_code=503,
++                content={"error_code": "STARTUP_ERROR", "detail": app.state.embedded_error},
++            )
++        if app.state.embedded_flask is None:
++            if norm_path == "/" and method in {"GET", "HEAD"}:
++                return HTMLResponse(
++                    status_code=200,
++                    content=(
++                        "<!doctype html><html><head><meta charset='utf-8'>"
++                        "<meta http-equiv='refresh' content='3'>"
++                        "<title>TicketRouter MLflow — Starting</title></head>"
++                        "<body style='font-family:system-ui;padding:2rem;background:#0f172a;color:#e2e8f0'>"
++                        "<h2>TicketRouter Read-Only MLflow Dashboard</h2>"
++                        "<p>Warming up historical experiment tracking store (6 verified runs)... refreshing automatically.</p>"
++                        "</body></html>"
++                    ),
++                    headers={"Cache-Control": "no-store", "X-TicketRouter-MLflow-Mode": "read-only"},
++                )
++            return JSONResponse(
++                status_code=503,
++                content={"error_code": "WARMING_UP", "detail": "MLflow dashboard is initializing; retry in a few seconds."},
++                headers={"Retry-After": "3", "X-TicketRouter-MLflow-Mode": "read-only"},
++            )
++
++        import anyio
++
++        if norm_path in {"/ajax-api/3.0/mlflow/server-info", "/api/3.0/mlflow/server-info"}:
++            payload = await anyio.to_thread.run_sync(
++                lambda: app.state.server_info_builder(tracking_mcp_enabled=False)
++            )
++            return JSONResponse(content=payload, headers={"X-TicketRouter-MLflow-Mode": "read-only"})
++
++        return await anyio.to_thread.run_sync(
++            _call_flask_wsgi,
++            app.state.embedded_flask,
++            method,
++            norm_path,
++            request.url.query.encode("latin-1"),
++            dict(request.headers),
++            body,
++        )
++
++    forward_headers = {
++        k: v for k, v in request.headers.items()
++        if k.lower() not in HOP_BY_HOP_HEADERS and k.lower() not in {"origin", "referer"}
++    }
++    forward_headers["host"] = UPSTREAM_URL.replace("http://", "").replace("https://", "")
++    if method == "POST":
++        forward_headers["origin"] = UPSTREAM_URL
++
++    upstream_resp = await app.state.http.request(
++        method=method,
++        url=norm_path,
++        params=request.query_params,
++        headers=forward_headers,
++        content=body if body else None,
++    )
++
++    resp_headers = {
++        k: v for k, v in upstream_resp.headers.items()
++        if k.lower() not in HOP_BY_HOP_HEADERS and k.lower() != "content-encoding"
++    }
++    resp_headers["X-TicketRouter-MLflow-Mode"] = "read-only"
++    return Response(
++        content=upstream_resp.content,
++        status_code=upstream_resp.status_code,
++        headers=resp_headers,
++        media_type=upstream_resp.headers.get("content-type"),
++    )
+diff --git a/mlflow_deployment/requirements.txt b/mlflow_deployment/requirements.txt
+new file mode 100644
+index 0000000..30a3054
+--- /dev/null
++++ b/mlflow_deployment/requirements.txt
+@@ -0,0 +1,4 @@
++mlflow==3.19.0
++fastapi>=0.110
++uvicorn[standard]>=0.29
++httpx>=0.27
+diff --git a/mlflow_deployment/scripts/verify_database.py b/mlflow_deployment/scripts/verify_database.py
+new file mode 100644
+index 0000000..0612dff
+--- /dev/null
++++ b/mlflow_deployment/scripts/verify_database.py
+@@ -0,0 +1,112 @@
++import argparse
++import hashlib
++import os
++import shutil
++import sqlite3
++import sys
++from pathlib import Path
++
++EXPECTED_SEED_SHA256 = "849a9d3e3c3a9e260d0031600361bee994db0b64cb695d1556500fe05c2ca854"
++EXPECTED_EXPERIMENT = "ticket-router"
++EXPECTED_RUN_IDS = {
++    "5d633ed9f5aa41cf964dc39866490364",
++    "284fc18f63114da29c0e720844d46f8c",
++    "78b364eca5a3452091306c97af46f9ef",
++    "24f9559aea0841bcb08c770274516fab",
++    "4fb600cec939489986b9e955cae59f0d",
++    "8ad0cc115a154e72ac0d12c7ec09a649",
++}
++
++
++def sha256_file(path: Path) -> str:
++    h = hashlib.sha256()
++    with path.open("rb") as f:
++        for chunk in iter(lambda: f.read(65536), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def verify_sqlite_contents(db_path: Path) -> None:
++    uri = db_path.resolve().as_uri() + "?mode=ro"
++    with sqlite3.connect(uri, uri=True) as conn:
++        integrity = conn.execute("PRAGMA integrity_check").fetchall()
++        if integrity != [("ok",)]:
++            raise RuntimeError(f"SQLite integrity check failed: {integrity}")
++
++        exps = {
++            row[1]: row[0]
++            for row in conn.execute("SELECT experiment_id, name FROM experiments").fetchall()
++        }
++        if EXPECTED_EXPERIMENT not in exps:
++            raise RuntimeError(f"Missing experiment '{EXPECTED_EXPERIMENT}'; found {list(exps.keys())}")
++
++        runs = conn.execute(
++            "SELECT run_uuid, status FROM runs WHERE experiment_id = ?",
++            (exps[EXPECTED_EXPERIMENT],),
++        ).fetchall()
++        found_ids = {r[0] for r in runs}
++        if found_ids != EXPECTED_RUN_IDS:
++            raise RuntimeError(
++                f"Run inventory mismatch. Missing={EXPECTED_RUN_IDS - found_ids}, Extra={found_ids - EXPECTED_RUN_IDS}"
++            )
++        non_finished = [r for r in runs if r[1] != "FINISHED"]
++        if non_finished:
++            raise RuntimeError(f"Unexpected run statuses: {non_finished}")
++
++        metric_rows = conn.execute("SELECT COUNT(*) FROM metrics").fetchone()[0]
++        if metric_rows <= 0:
++            raise RuntimeError("No historical metric rows found.")
++
++
++def prepare_runtime_db(seed_path: Path, runtime_path: Path) -> str:
++    if not seed_path.is_file():
++        raise FileNotFoundError(f"Seed database missing: {seed_path}")
++
++    actual_sha = sha256_file(seed_path)
++    if actual_sha != EXPECTED_SEED_SHA256:
++        raise RuntimeError(f"Seed checksum mismatch: {actual_sha} != {EXPECTED_SEED_SHA256}")
++
++    verify_sqlite_contents(seed_path)
++
++    runtime_path.parent.mkdir(parents=True, exist_ok=True)
++    tmp_copy = runtime_path.with_suffix(".db.tmp")
++    shutil.copy2(seed_path, tmp_copy)
++    os.replace(tmp_copy, runtime_path)
++    verify_sqlite_contents(runtime_path)
++    return actual_sha
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description="Verify immutable MLflow seed DB and stage runtime copy.")
++    parser.add_argument(
++        "--seed",
++        default=os.getenv("MLFLOW_SEED_DB", "/app/seed/mlflow-deployment.db"),
++    )
++    parser.add_argument(
++        "--runtime",
++        default=os.getenv("MLFLOW_RUNTIME_DB", "/tmp/mlflow-runtime.db"),
++    )
++    parser.add_argument("--verify-only", action="store_true")
++    args = parser.parse_args()
++
++    seed_path = Path(args.seed)
++    if args.verify_only:
++        actual = sha256_file(seed_path)
++        if actual != EXPECTED_SEED_SHA256:
++            raise RuntimeError(f"Seed checksum mismatch: {actual} != {EXPECTED_SEED_SHA256}")
++        verify_sqlite_contents(seed_path)
++        print(f"[PASS] Seed verified cleanly: {seed_path} (sha256={actual}, 6 FINISHED runs)")
++        return 0
++
++    runtime_path = Path(args.runtime)
++    actual = prepare_runtime_db(seed_path, runtime_path)
++    print(f"[PASS] Seed SHA-256 verified ({actual}) -> staged runtime DB: {runtime_path} (6 FINISHED runs)")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except Exception as exc:
++        print(f"[FAIL] {exc}", file=sys.stderr)
++        raise SystemExit(1)
+diff --git a/mlflow_deployment/start.sh b/mlflow_deployment/start.sh
+new file mode 100644
+index 0000000..0bfa602
+--- /dev/null
++++ b/mlflow_deployment/start.sh
+@@ -0,0 +1,26 @@
++#!/bin/sh
++set -eu
++
++SEED_DB="${MLFLOW_SEED_DB:-/app/seed/mlflow-deployment.db}"
++RUNTIME_DB="${MLFLOW_RUNTIME_DB:-/tmp/mlflow-runtime.db}"
++PUBLIC_PORT="${PORT:-5001}"
++
++echo "[1/2] Verifying immutable seed database and staging runtime copy..."
++python /app/scripts/verify_database.py --seed "$SEED_DB" --runtime "$RUNTIME_DB"
++
++export MLFLOW_EMBEDDED_WSGI="1"
++export MLFLOW_RUNTIME_DB="$RUNTIME_DB"
++export _MLFLOW_SERVER_FILE_STORE="sqlite:///${RUNTIME_DB}"
++export _MLFLOW_SERVER_REGISTRY_STORE="sqlite:///${RUNTIME_DB}"
++export _MLFLOW_SERVER_ARTIFACT_ROOT="mlflow-artifacts:/"
++export _MLFLOW_SERVER_SERVE_ARTIFACTS="false"
++export MLFLOW_BACKEND_STORE_URI="sqlite:///${RUNTIME_DB}"
++export MLFLOW_REGISTRY_STORE_URI="sqlite:///${RUNTIME_DB}"
++export MLFLOW_DEFAULT_ARTIFACT_ROOT="mlflow-artifacts:/"
++export MLFLOW_SERVE_ARTIFACTS="false"
++export MLFLOW_SERVER_ENABLE_JOB_EXECUTION="false"
++export MLFLOW_SERVER_ALLOWED_HOSTS="127.0.0.1:5001,127.0.0.1,localhost:5001,localhost"
++export MLFLOW_DISABLE_TELEMETRY="true"
++
++echo "[2/2] Starting single-process read-only MLflow gateway on 0.0.0.0:${PUBLIC_PORT}..."
++exec uvicorn readonly_gateway:app --host 0.0.0.0 --port "${PUBLIC_PORT}" --workers 1
+diff --git a/src/monitor.py b/src/monitor.py
+index b516cbb..3921386 100644
+--- a/src/monitor.py
++++ b/src/monitor.py
+@@ -5,7 +5,7 @@ import requests
+ import pandas as pd
+ 
+ from datetime import datetime, timezone
+-from evidently import Report
++from evidently import DataDefinition, Dataset, Report
+ from evidently.presets import DataDriftPreset
+ 
+ 
+@@ -82,11 +82,24 @@ def run_monitoring():
+ 
+     current = build_monitoring_features(production_raw)
+ 
++    # Declare numeric vs categorical columns explicitly so Evidently 0.7.23
++    # does not infer multi-word queue labels as free-form text.
++    data_definition = DataDefinition(
++        numerical_columns=["text_length", "word_count"],
++        categorical_columns=["queue"],
++    )
++    reference_dataset = Dataset.from_pandas(
++        reference, data_definition=data_definition
++    )
++    current_dataset = Dataset.from_pandas(
++        current, data_definition=data_definition
++    )
++
+     report = Report([DataDriftPreset()])
+ 
+     snapshot = report.run(
+-        current_data=current,
+-        reference_data=reference
++        current_data=current_dataset,
++        reference_data=reference_dataset
+     )
+ 
+     report_data = snapshot.dict()
+diff --git a/tests/test_api.py b/tests/test_api.py
+index a959972..a2b1517 100644
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -28,6 +28,9 @@ def client(tmp_path, monkeypatch):
+                 "inference_latency_ms": 5.0,
+             }
+ 
++    # Isolate FastAPI lifespan startup from requiring trained model files on disk
++    monkeypatch.setattr("app.main.TicketPredictor", MockPredictor)
++
+     with TestClient(app) as test_client:
+         # Override the real predictor after FastAPI lifespan startup
+         app.state.predictor = MockPredictor()
+diff --git a/tests/test_evaluation_and_mlflow_gateway.py b/tests/test_evaluation_and_mlflow_gateway.py
+new file mode 100644
+index 0000000..90a0c10
+--- /dev/null
++++ b/tests/test_evaluation_and_mlflow_gateway.py
+@@ -0,0 +1,71 @@
++import json
++import sys
++from pathlib import Path
++
++from fastapi.testclient import TestClient
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def test_confusion_matrix_json_integrity():
++    cm_path = ROOT / "experiment_results" / "model_evaluation" / "fasttext_confusion_matrix.json"
++    assert cm_path.is_file()
++    data = json.loads(cm_path.read_text(encoding="utf-8"))
++
++    matrix = data["matrix"]
++    norm = data["normalized_matrix"]
++    labels = data["labels"]
++
++    assert len(labels) == 6
++    assert len(matrix) == 6
++    assert all(len(row) == 6 for row in matrix)
++    assert sum(sum(row) for row in matrix) == 4257
++
++    diag = sum(matrix[i][i] for i in range(6))
++    assert diag == data["overall"]["correct_predictions"] == 2352
++    assert 4257 - diag == data["overall"]["incorrect_predictions"] == 1905
++    assert abs(data["overall"]["accuracy"] - (diag / 4257)) < 1e-12
++    assert abs(data["overall"]["accuracy"] - 0.5525017618040874) < 1e-9
++    assert abs(data["overall"]["macro_f1"] - 0.5331219109404189) < 1e-9
++
++    for i in range(6):
++        assert sum(norm[i]) > 0.9999 and sum(norm[i]) < 1.0001
++        assert sum(matrix[i]) == data["per_class"][i]["support"]
++
++
++def test_model_comparison_json_integrity():
++    cmp_path = ROOT / "experiment_results" / "model_evaluation" / "model_comparison.json"
++    assert cmp_path.is_file()
++    data = json.loads(cmp_path.read_text(encoding="utf-8"))
++    by_id = {m["id"]: m for m in data["models"]}
++
++    assert by_id["baseline"]["confusion_matrix_available"] is False
++    assert abs(by_id["baseline"]["test_accuracy"] - 0.5586093493070238) < 1e-9
++    assert by_id["fasttext"]["confusion_matrix_available"] is True
++    assert abs(by_id["fasttext"]["test_macro_f1"] - 0.5331219109404189) < 1e-9
++
++
++def test_mlflow_readonly_gateway_blocks_mutations():
++    sys.path.insert(0, str(ROOT / "mlflow_deployment"))
++    try:
++        from readonly_gateway import app as gw_app
++    finally:
++        if str(ROOT / "mlflow_deployment") in sys.path:
++            sys.path.remove(str(ROOT / "mlflow_deployment"))
++
++    with TestClient(gw_app) as client:
++        for path in [
++            "/ajax-api/2.0/mlflow/experiments/create",
++            "/ajax-api/2.0/mlflow/runs/create",
++            "/ajax-api/2.0/mlflow/runs/delete",
++            "/ajax-api/2.0/mlflow/runs/log-metric",
++            "/ajax-api/2.0/mlflow/runs/set-tag",
++            "/api/2.0/mlflow/registered-models/create",
++        ]:
++            resp = client.post(path, json={})
++            assert resp.status_code == 403
++
++        assert client.get("/get-artifact?path=../../etc/passwd").status_code == 403
++        assert client.get("/ajax-api/2.0/mlflow/artifacts/list?run_id=1").status_code == 403
++        assert client.delete("/api/2.0/mlflow/registered-models/delete").status_code == 403
++        assert client.post("/graphql", json={"query": "mutation { deleteRun { ok } }"}).status_code == 403

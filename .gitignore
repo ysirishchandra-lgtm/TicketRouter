@@ -3,7 +3,8 @@ mlruns/
 mlartifacts/
 mlflow.db
 logs/
-reports/
+reports/monitoring_status_*.json
+reports/drift_report_*.html
 build/
 data/prepared
 /models
