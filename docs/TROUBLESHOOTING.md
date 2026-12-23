@@ -1,4 +1,4 @@
-# TicketRouter — Troubleshooting Log (Parts 1 to 6)
+# TicketRouter — Troubleshooting Log (Parts 1 to 7)
 
 ## 1. `TestClient(app)` Fixture Setup Fails with `FileNotFoundError: models/config.json` (Part 4, Steps 20–22)
 
@@ -66,3 +66,12 @@
 - **SQLite Persistence**: `ticketrouter.db` persists across browser refreshes while `ticketrouter-api` stays running (`TKT-000001` & `TKT-000002` verified), but resets whenever a Free Render instance spins down, restarts, or redeploys.
 - **CORS Setup**: Added `TICKETROUTER_CORS_ORIGINS=https://ticketrouter-frontend-saj6.onrender.com` (no trailing slash) on `ticketrouter-api` (`app/main.py` reads comma-separated origins).
 - **CI vs Local Docker Desktop**: Because `model-v1.0.0` GitHub Release was deferred/not uploaded, automated GitHub Actions `Build and publish Docker image` (`51349380518`) remains `failure` even though Docker Desktop built and published `:v1.0.0` / `:latest` cleanly to GHCR.
+
+---
+
+## 10. Evidently `0.7.23` `ValueError: got 1 class` in `src/monitor.py` (Part 7, Steps 33–34)
+
+- **Symptom**: Running `python -m src.monitor` against 2 live tickets in Colab and GitHub Actions Run #1 (`51354551564`) crashed inside `evidently/legacy/utils/data_drift_utils.py` (`roc_auc_domain_classifier`) with `ValueError: The number of classes has to be greater than one; got 1 class`.
+- **Root Cause**: Passing raw pandas DataFrames to `Report([DataDriftPreset()]).run(...)` without an explicit `DataDefinition` caused Evidently `0.7.23` to infer multi-word string labels in `queue` (e.g., `"Billing and Payments"`) as `Text` rather than `Categorical`. With `17,026` reference vs `2` current rows, the internal text domain classifier split ended up with a single class in `y_train`.
+- **Solution (`baa3cca`)**: Wrapped both DataFrames with `DataDefinition(numerical_columns=["text_length", "word_count"], categorical_columns=["queue"])` and `Dataset.from_pandas(...)` in [src/monitor.py](../src/monitor.py). Numerical features now evaluate cleanly with normed Wasserstein distance and `queue` evaluates with Jensen-Shannon distance.
+- **Note on `TICKETROUTER_API_URL` & Spin-Down**: `src/monitor.py` calls `requests.get(API_URL)` directly, so `TICKETROUTER_API_URL` in [.github/workflows/monitor.yml](../.github/workflows/monitor.yml) must include `/api/tickets`. If Render's free backend spins down and clears SQLite before a scheduled `cron: "30 2 * * *"` check, `/api/tickets` returns empty and `src/monitor.py` exits cleanly with `RuntimeError("No production tickets available.")` until new tickets exist.

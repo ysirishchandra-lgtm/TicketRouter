@@ -17,7 +17,8 @@ Student implementation repository for the **TicketRouter** support-ticket classi
 | **Part 4** (Steps 19–23) | Automated unit & API integration tests (`11 passed`) and HTTPX CI parity | Completed | [PART_4_PROGRESS.md](PART_4_PROGRESS.md) · [TicketRouter_Part4.ipynb](TicketRouter_Part4.ipynb) |
 | **Part 5** (Steps 24–26) | GitHub Actions CI/CD inspection & validation (`Backend` + `Frontend` green; Docker release pending) | Completed | [PART_5_PROGRESS.md](PART_5_PROGRESS.md) · [TicketRouter_Part5.ipynb](TicketRouter_Part5.ipynb) |
 | **Part 6** (Steps 27–29) | Docker Desktop build, public GHCR push (`:v1.0.0`/`:latest`) & Free Render backend + frontend deployment | Completed | [PART_6_PROGRESS.md](PART_6_PROGRESS.md) · [TicketRouter_Part6.ipynb](TicketRouter_Part6.ipynb) |
-| **Parts 7–8** | Evidently monitoring, scheduled drift checks & final organization | Pending Approval | — |
+| **Part 7** (Steps 30–34) | Evidently AI `0.7.23` data drift monitoring & daily scheduled GitHub Actions (`cron: "30 2 * * *"`) | Completed | [PART_7_PROGRESS.md](PART_7_PROGRESS.md) · [TicketRouter_Part7.ipynb](TicketRouter_Part7.ipynb) |
+| **Part 8** | Monitoring summary wrap-up & final repository organization | Pending Approval | — |
 
 ---
 
@@ -31,10 +32,12 @@ Student implementation repository for the **TicketRouter** support-ticket classi
   - Live Frontend: https://ticketrouter-frontend-saj6.onrender.com
   - Live Backend API: https://ticketrouter-api-i13s.onrender.com (`/health`, `/docs`)
   - Public Container Image: `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0` (`:latest`)
+- **Monitoring & Scheduled CI**: `src/monitor.py`, `reference_monitoring.csv`, `requirements-monitor.txt`, `.github/workflows/monitor.yml`
 - **CI/CD & Container**: `.github/workflows/ci.yml`, `Dockerfile`
 - **Guides & Evidence**:
   - [docs/ANTIGRAVITY_COLAB_WORKFLOW.md](docs/ANTIGRAVITY_COLAB_WORKFLOW.md)
   - [docs/PART_4_AUTOMATED_TESTING_GUIDE.md](docs/PART_4_AUTOMATED_TESTING_GUIDE.md) · [docs/AUTOMATED_TEST_RESULTS.md](docs/AUTOMATED_TEST_RESULTS.md)
   - [docs/PART_5_CICD_GUIDE.md](docs/PART_5_CICD_GUIDE.md) · [docs/GITHUB_ACTIONS_RESULTS.md](docs/GITHUB_ACTIONS_RESULTS.md) · [docs/CI_CD_ARCHITECTURE.md](docs/CI_CD_ARCHITECTURE.md) · [docs/MODEL_RELEASE_GUIDE.md](docs/MODEL_RELEASE_GUIDE.md)
   - [docs/PART_6_DEPLOYMENT_GUIDE.md](docs/PART_6_DEPLOYMENT_GUIDE.md) · [docs/DEPLOYMENT_RESULTS.md](docs/DEPLOYMENT_RESULTS.md)
+  - [docs/PART_7_MONITORING_GUIDE.md](docs/PART_7_MONITORING_GUIDE.md) · [docs/MONITORING_RESULTS.md](docs/MONITORING_RESULTS.md)
   - [docs/STEP_BY_STEP_LOG.md](docs/STEP_BY_STEP_LOG.md) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [SESSION_HANDOVER.md](SESSION_HANDOVER.md)
