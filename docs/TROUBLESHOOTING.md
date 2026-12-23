@@ -29,3 +29,17 @@
 
 - **Colab Runtime Limit**: Opening a second Colab notebook while an earlier runtime is still connected triggers *"Too many sessions"*. Terminate unused sessions via **Manage sessions** before connecting; Part 1/Part 2 models remain persisted in Drive (`/content/drive/MyDrive/ticketrouter-dvc`).
 - **Windows PowerShell**: Running `npm` directly hits `npm.ps1` execution policy restrictions; use `npm.cmd` when checking npm locally on Windows.
+
+---
+
+## 5. Mixed-Case GitHub Repository Name vs Lowercase GHCR Image Tags (Part 5, Step 24)
+
+- **Issue**: [.github/workflows/ci.yml](../.github/workflows/ci.yml) originally tagged images as `ghcr.io/${{ github.repository }}:latest`. For `ysirishchandra-lgtm/TicketRouter`, uppercase letters violate OCI/Docker lowercase repository naming rules.
+- **Solution (`d71de02`)**: Added a `Normalize GHCR image repository name` step (`echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"`) so Docker tags resolve cleanly to `ghcr.io/ysirishchandra-lgtm/ticketrouter:latest` and `:${{ github.sha }}` when release `model-v1.0.0` is published in Part 6.
+
+---
+
+## 6. Pending Docker Publishing Blocker in Part 5 (`Download production model release`)
+
+- **Symptom**: In Run `51303711297`, `Backend validation` and `Frontend validation` both succeeded, while `Build and publish Docker image` failed on `gh release download model-v1.0.0 --pattern "ticketrouter-model-v1.zip"`.
+- **Root Cause & Status**: Per strict Lab Manual progression, Part 5 verifies CI validation (`Steps 24–26`), while publishing `model-v1.0.0` and container/hosted deployment belong to **Part 6**. Recorded as an expected pending blocker for Part 6.

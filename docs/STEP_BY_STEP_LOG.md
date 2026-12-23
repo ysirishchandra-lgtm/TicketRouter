@@ -46,3 +46,15 @@ Upstream Reference (`upstream`): https://github.com/scott2srikanth1/ticketrouter
    - Cell 5 (Step 22): Confirmed `models/` and `ticketrouter.db` both `False` in clean test workspace; verified fixture lifecycle.
    - Cell 6 (Step 23): `!python -m pip install "pytest>=8.0" "httpx>=0.27"`, `!python -m compileall -q app src`, `!python -m pytest -v` → **`11 passed in 2.86s`**.
 5. **CI Verification**: Run `51300329004` (`353e09b`) completed with `Backend validation = success` and `Frontend validation = success` (`Build and publish Docker image = failure` pending Part 5/6 release).
+
+---
+
+## Part 5 — GitHub Actions CI/CD (Steps 24–26)
+
+1. **Step 24 (Workflow Inspection)**: Inspected [.github/workflows/ci.yml](../.github/workflows/ci.yml) and [Dockerfile](../Dockerfile). Verified `backend-ci` (Python `3.11`, `requirements-serve.txt`, CPU `torch`, `pytest>=8.0`, `httpx>=0.27`, `compileall`, `pytest -v`, import check), `frontend-ci` (Node `22`, `npm ci`, `npm run lint`, `npm run build`), and `docker-build-push` (`needs: [backend-ci, frontend-ci]`, `push` to `main` only).
+2. **Step 25 (CI Fix & Push — `d71de02`)**: Identified uppercase repository tag incompatibility (`ysirishchandra-lgtm/TicketRouter` -> GHCR requires lowercase), added `${GITHUB_REPOSITORY,,}` normalization step in [.github/workflows/ci.yml](../.github/workflows/ci.yml), created [TicketRouter_Part5.ipynb](../TicketRouter_Part5.ipynb), and pushed to `origin/main` (`d71de02`).
+3. **Colab Execution (`TicketRouter_Part5.ipynb`, cells `[5]`–`[8]`)**: Verified `.github/workflows/ci.yml` and `Dockerfile`; recovered Part 1 model from Drive manifest `8c/ef1d232fe38ac7feb5b04fe1165712.dir` and MLflow run `5d633ed9f5aa41cf964dc39866490364` (`val_accuracy=0.5437`, `best_val_macro_f1=0.5272`); built and smoke-tested `release/ticketrouter-model-v1.zip` (`37,842,028` bytes, SHA-256 `3189deb...`); confirmed release `model-v1.0.0` not yet published (`0` releases).
+4. **Step 26 (GitHub Actions Verification — Run `51303711297`)**:
+   - `Backend validation` (`158484979420`): **`success`** (`40s`, all 11 tests passed).
+   - `Frontend validation` (`158484980039`): **`success`** (`15s`, `npm ci` + `lint` + `build` passed).
+   - `Build and publish Docker image` (`158485466204`): waited for both validation jobs, failed cleanly at `Download production model release` because `model-v1.0.0` release is deferred to Part 6.
