@@ -1,0 +1,31 @@
+{
+  "dataset_split": "held-out test (4,257 records)",
+  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
+  "models": [
+    {
+      "id": "baseline",
+      "name": "TF-IDF + Logistic Regression",
+      "mlflow_run_id": "284fc18f63114da29c0e720844d46f8c",
+      "test_accuracy": 0.5586093493070238,
+      "test_macro_f1": 0.49571954685422126,
+      "train_seconds": 27.053921699523926,
+      "confusion_matrix_available": false,
+      "note": "Serialized scikit-learn pipeline and per-sample test predictions were not stored by src/baseline.py; aggregate metrics verified from metrics/baseline.json and MLflow."
+    },
+    {
+      "id": "fasttext",
+      "name": "PyTorch FastText (EmbeddingBag)",
+      "mlflow_run_id": "5d633ed9f5aa41cf964dc39866490364",
+      "test_accuracy": 0.5525017618040874,
+      "test_macro_f1": 0.5331219109404189,
+      "macro_precision": 0.5609530855023542,
+      "macro_recall": 0.5176105272443965,
+      "weighted_f1": 0.5473744852145614,
+      "val_accuracy": 0.543746330005872,
+      "val_macro_f1": 0.5271659133906895,
+      "best_epoch": 10,
+      "train_seconds": 162.44321465492249,
+      "confusion_matrix_available": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "model_name": "PyTorch FastText (EmbeddingBag)",
+  "model_run_id": "5d633ed9f5aa41cf964dc39866490364",
+  "dataset_split": "held-out test",
+  "evaluated_records": 4257,
+  "evaluation_timestamp": "2026-12-23T17:11:06.793233+00:00",
+  "labels": [
+    "Billing and Payments",
+    "Customer Service",
+    "IT Support",
+    "Product Support",
+    "Returns and Exchanges",
+    "Technical Support"
+  ],
+  "classification_report": {
+    "Billing and Payments": {
+      "precision": 0.8286334056399133,
+      "recall": 0.7892561983471075,
+      "f1-score": 0.8084656084656084,
+      "support": 484.0
+    },
+    "Customer Service": {
+      "precision": 0.48787446504992865,
+      "recall": 0.4789915966386555,
+      "f1-score": 0.4833922261484099,
+      "support": 714.0
+    },
+    "IT Support": {
+      "precision": 0.5269058295964125,
+      "recall": 0.4144620811287478,
+      "f1-score": 0.46396841066140176,
+      "support": 567.0
+    },
+    "Product Support": {
+      "precision": 0.48246674727932287,
+      "recall": 0.4503386004514673,
+      "f1-score": 0.4658493870402802,
+      "support": 886.0
+    },
+    "Returns and Exchanges": {
+      "precision": 0.48951048951048953,
+      "recall": 0.29914529914529914,
+      "f1-score": 0.3713527851458886,
+      "support": 234.0
+    },
+    "Technical Support": {
+      "precision": 0.5503275759380584,
+      "recall": 0.673469387755102,
+      "f1-score": 0.6057030481809242,
+      "support": 1372.0
+    },
+    "accuracy": 0.5525017618040874,
+    "macro avg": {
+      "precision": 0.5609530855023542,
+      "recall": 0.5176105272443965,
+      "f1-score": 0.5331219109404189,
+      "support": 4257.0
+    },
+    "weighted avg": {
+      "precision": 0.5509083788063152,
+      "recall": 0.5525017618040874,
+      "f1-score": 0.5473744852145614,
+      "support": 4257.0
+    }
+  }
+}

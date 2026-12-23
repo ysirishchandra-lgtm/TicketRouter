@@ -1,0 +1,22 @@
+# Documentation Index
+
+- [**Architecture (`architecture/`)**](architecture/):
+  - [CI_CD_ARCHITECTURE.md](architecture/CI_CD_ARCHITECTURE.md) — GitHub Actions CI/CD DAG & security design
+  - [SOURCE_CODE_MAP.md](architecture/SOURCE_CODE_MAP.md) — Complete map of all 21 core lab files
+  - [brief.md](architecture/brief.md) — Original SupportDesk customer brief
+- [**Implementation Guides (`implementation_guides/`)**](implementation_guides/):
+  - [ANTIGRAVITY_COLAB_WORKFLOW.md](implementation_guides/ANTIGRAVITY_COLAB_WORKFLOW.md) — Hybrid Antigravity + Colab Part 1 workflow
+  - [PART_4_AUTOMATED_TESTING_GUIDE.md](implementation_guides/PART_4_AUTOMATED_TESTING_GUIDE.md) — Automated testing guide
+  - [PART_5_CICD_GUIDE.md](implementation_guides/PART_5_CICD_GUIDE.md) — CI/CD workflow guide
+  - [PART_6_DEPLOYMENT_GUIDE.md](implementation_guides/PART_6_DEPLOYMENT_GUIDE.md) — Docker Desktop & Render hosting guide
+  - [PART_7_MONITORING_GUIDE.md](implementation_guides/PART_7_MONITORING_GUIDE.md) — Evidently drift monitoring guide
+  - [MODEL_RELEASE_GUIDE.md](implementation_guides/MODEL_RELEASE_GUIDE.md) — Release archive verification & checksums
+  - [TICKETROUTER_RECOVERY.md](implementation_guides/TICKETROUTER_RECOVERY.md) — Colab recovery runbook
+  - [STEP_BY_STEP_LOG.md](implementation_guides/STEP_BY_STEP_LOG.md) — Execution log across all parts
+- [**Troubleshooting (`troubleshooting/`)**](troubleshooting/):
+  - [TROUBLESHOOTING.md](troubleshooting/TROUBLESHOOTING.md) — Project-wide issues & fixes
+  - [CI_FAILURE_CASE_STUDY.md](troubleshooting/CI_FAILURE_CASE_STUDY.md) — Case studies for CI, Evidently, and Docker failures
+- [**Viva Preparation (`viva/`)**](viva/):
+  - [TicketRouter_Viva_Guide.md](viva/TicketRouter_Viva_Guide.md) — Presentation scripts (30s / 2min / 5min), Part 1–8 walkthroughs, and 34 Viva Q&As
+- **Root Evaluation & Enhancement Docs**:
+  - [../docs/MODEL_EVALUATION_GUIDE.md](../docs/MODEL_EVALUATION_GUIDE.md) & [../docs/CONFUSION_MATRIX_RESULTS.md](../docs/CONFUSION_MATRIX_RESULTS.md)
