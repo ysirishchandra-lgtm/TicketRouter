@@ -1,4 +1,4 @@
-# TicketRouter — Step-by-Step Execution Log (Parts 1 to 4)
+# TicketRouter — Step-by-Step Execution Log (Parts 1 to 6)
 
 Repository (`origin`): https://github.com/ysirishchandra-lgtm/TicketRouter  
 Upstream Reference (`upstream`): https://github.com/scott2srikanth1/ticketrouter (`no_push` enabled)
@@ -58,3 +58,13 @@ Upstream Reference (`upstream`): https://github.com/scott2srikanth1/ticketrouter
    - `Backend validation` (`158484979420`): **`success`** (`40s`, all 11 tests passed).
    - `Frontend validation` (`158484980039`): **`success`** (`15s`, `npm ci` + `lint` + `build` passed).
    - `Build and publish Docker image` (`158485466204`): waited for both validation jobs, failed cleanly at `Download production model release` because `model-v1.0.0` release is deferred to Part 6.
+
+---
+
+## Part 6 — Docker Desktop, GHCR & Hosted Render Deployment (Steps 27–29)
+
+1. **Step 27.1–27.2 (Docker Desktop & Model Recovery)**: Verified Docker Engine `29.10.2` (`desktop-linux`, Compose `v5.8.1`), verified `C:\Users\User\Downloads\ticketrouter-model-v1.zip` (`37,842,028` bytes, SHA-256 `3189deb0c8ad208617e12e4fc68706eff94935dc99febecc1dfc05c8145e5781`), and extracted `config.json`, `model.pt`, `featurizer.json` into gitignored `models/`.
+2. **Step 27.3–27.4 (Local Container Build & Verification)**: Built `ticketrouter-api:v1.0.0` (`18d666a160a2`, `390MB` content / `1.72GB` disk) from [Dockerfile](../Dockerfile) after resolving an initial CPU PyTorch wheel `ReadTimeoutError` on retry using cached base layers. Ran `ticketrouter-api` (`2c182eae26a1`, `127.0.0.1:8000->8000/tcp`) and verified `/health` (`200`, `model_loaded: true`), `/docs` (`200`), and synthetic `TKT-000001` (`Billing and Payments`, `confidence: 1.0`, `model_version: 5d633ed9f5aa41cf964dc39866490364`).
+3. **Step 27.5 (GHCR Publishing & Release/CI Status)**: Tagged and pushed `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0` and `:latest` (`sha256:18d666a160a27c471c00a115c631e4531107ef462a47fa7a7db8c8b3eed03d8c`); changed GHCR package visibility to **Public** and verified anonymous `HTTP 200` pull. Recorded that GitHub Release `model-v1.0.0` remains unpublished (`0` releases) and CI runs `51310253630` & `51349380518` passed `Backend` + `Frontend` while failing on `Build and publish Docker image`.
+4. **Step 28 (Render Free Web Service)**: Deployed `ticketrouter-api` (`srv-dclt0rm1egvs73d6d50g`, `Free` `$0/mo`, `PORT=10000`) from public `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0` at `https://ticketrouter-api-i13s.onrender.com`; verified `/health` (`200`, `model_loaded: true`) and `/docs` (`200`).
+5. **Step 29 (Render Free Static Site, CORS & E2E)**: Deployed `ticketrouter-frontend` (`srv-dclt22vlot8c738fvq9g`, `Free` `$0/mo`, `VITE_API_BASE_URL=https://ticketrouter-api-i13s.onrender.com`) at `https://ticketrouter-frontend-saj6.onrender.com`; configured `TICKETROUTER_CORS_ORIGINS=https://ticketrouter-frontend-saj6.onrender.com` on `ticketrouter-api` and redeployed. Verified browser ticket submission (`TKT-000001`), Manager Dashboard, All Tickets page reload persistence, Swagger `GET /api/tickets`, and Colab [TicketRouter_Part6.ipynb](../TicketRouter_Part6.ipynb) verification (`TKT-000002`, `/api/reports/*`, `CORS` HTTP `200`).

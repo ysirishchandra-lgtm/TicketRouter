@@ -1,4 +1,4 @@
-# TicketRouter — Troubleshooting Log (Parts 1 to 4)
+# TicketRouter — Troubleshooting Log (Parts 1 to 6)
 
 ## 1. `TestClient(app)` Fixture Setup Fails with `FileNotFoundError: models/config.json` (Part 4, Steps 20–22)
 
@@ -43,3 +43,26 @@
 
 - **Symptom**: In Run `51303711297`, `Backend validation` and `Frontend validation` both succeeded, while `Build and publish Docker image` failed on `gh release download model-v1.0.0 --pattern "ticketrouter-model-v1.zip"`.
 - **Root Cause & Status**: Per strict Lab Manual progression, Part 5 verifies CI validation (`Steps 24–26`), while publishing `model-v1.0.0` and container/hosted deployment belong to **Part 6**. Recorded as an expected pending blocker for Part 6.
+
+---
+
+## 7. `pip install torch` `ReadTimeoutError` During Local `docker build` (Part 6, Step 27.3)
+
+- **Symptom**: First `docker build -t ticketrouter-api:v1.0.0 .` timed out at layer `[5/8]` (`ReadTimeoutError` on `download-r2.pytorch.org` partway through `torch-2.16.0+cpu` 223 MB wheel).
+- **Resolution**: Retried `docker build -t ticketrouter-api:v1.0.0 .`, reusing cached layers `[1/8]`–`[4/8]`; `[5/8]`–`[8/8]` completed cleanly (`exit code 0`).
+
+---
+
+## 8. Private GHCR Image Blocked on Render Free Tier (`No public image found`) (Part 6, Step 28)
+
+- **Symptom**: After pushing `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0`, anonymous GHCR pull returned `(401) Unauthorized` and Render **Existing Image** (`No credential`) disabled **Connect** with *"No public image found. It looks like you may be using a private image..."*.
+- **Root Cause**: Newly pushed personal GHCR packages default to **Private**.
+- **Resolution**: Changed package visibility on GitHub Packages to **Public** (educational non-commercial use under `CC-BY-NC-4.0`) and verified anonymous `HTTP 200` pull; also explicitly switched Render Compute from the `$7 / month` default radio button to **`Free` (`$0 / month`)**.
+
+---
+
+## 9. Ephemeral SQLite Storage & Cross-Origin Subframe Limits (Part 6, Step 29)
+
+- **SQLite Persistence**: `ticketrouter.db` persists across browser refreshes while `ticketrouter-api` stays running (`TKT-000001` & `TKT-000002` verified), but resets whenever a Free Render instance spins down, restarts, or redeploys.
+- **CORS Setup**: Added `TICKETROUTER_CORS_ORIGINS=https://ticketrouter-frontend-saj6.onrender.com` (no trailing slash) on `ticketrouter-api` (`app/main.py` reads comma-separated origins).
+- **CI vs Local Docker Desktop**: Because `model-v1.0.0` GitHub Release was deferred/not uploaded, automated GitHub Actions `Build and publish Docker image` (`51349380518`) remains `failure` even though Docker Desktop built and published `:v1.0.0` / `:latest` cleanly to GHCR.

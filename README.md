@@ -15,8 +15,9 @@ Student implementation repository for the **TicketRouter** support-ticket classi
 | **Part 2** (Steps 13–16) | FastAPI serving, Swagger `/docs`, 6-queue inference, SQLite, `0.60` routing | Completed | [PART_2_PROGRESS.md](PART_2_PROGRESS.md) · [TicketRouter_Part2.ipynb](TicketRouter_Part2.ipynb) |
 | **Part 3** (Steps 17–18) | React + Vite frontend integration | Completed | [PART_3_PROGRESS.md](PART_3_PROGRESS.md) · [TicketRouter_Part3.ipynb](TicketRouter_Part3.ipynb) |
 | **Part 4** (Steps 19–23) | Automated unit & API integration tests (`11 passed`) and HTTPX CI parity | Completed | [PART_4_PROGRESS.md](PART_4_PROGRESS.md) · [TicketRouter_Part4.ipynb](TicketRouter_Part4.ipynb) |
-| **Part 5** (Steps 24–26) | GitHub Actions CI/CD inspection & validation (`Backend` + `Frontend` green; Docker release pending Part 6) | Completed | [PART_5_PROGRESS.md](PART_5_PROGRESS.md) · [TicketRouter_Part5.ipynb](TicketRouter_Part5.ipynb) |
-| **Parts 6–8** | Model release, Docker/GHCR publishing, hosted deployment, Evidently monitoring | Pending Approval | — |
+| **Part 5** (Steps 24–26) | GitHub Actions CI/CD inspection & validation (`Backend` + `Frontend` green; Docker release pending) | Completed | [PART_5_PROGRESS.md](PART_5_PROGRESS.md) · [TicketRouter_Part5.ipynb](TicketRouter_Part5.ipynb) |
+| **Part 6** (Steps 27–29) | Docker Desktop build, public GHCR push (`:v1.0.0`/`:latest`) & Free Render backend + frontend deployment | Completed | [PART_6_PROGRESS.md](PART_6_PROGRESS.md) · [TicketRouter_Part6.ipynb](TicketRouter_Part6.ipynb) |
+| **Parts 7–8** | Evidently monitoring, scheduled drift checks & final organization | Pending Approval | — |
 
 ---
 
@@ -26,9 +27,14 @@ Student implementation repository for the **TicketRouter** support-ticket classi
 - **Serving API**: `app/main.py`, `app/predictor.py`, `app/database.py`
 - **Frontend**: `frontend/src/App.jsx`, `frontend/src/services/api.js`, `frontend/src/pages/{SubmitTicket,ManagerDashboard,AllTickets}.jsx`
 - **Automated Tests**: `tests/test_features_model.py` (5 unit tests), `tests/test_api.py` (6 API integration tests)
+- **Hosted Deployment (Free Render)**:
+  - Live Frontend: https://ticketrouter-frontend-saj6.onrender.com
+  - Live Backend API: https://ticketrouter-api-i13s.onrender.com (`/health`, `/docs`)
+  - Public Container Image: `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0` (`:latest`)
 - **CI/CD & Container**: `.github/workflows/ci.yml`, `Dockerfile`
 - **Guides & Evidence**:
   - [docs/ANTIGRAVITY_COLAB_WORKFLOW.md](docs/ANTIGRAVITY_COLAB_WORKFLOW.md)
   - [docs/PART_4_AUTOMATED_TESTING_GUIDE.md](docs/PART_4_AUTOMATED_TESTING_GUIDE.md) · [docs/AUTOMATED_TEST_RESULTS.md](docs/AUTOMATED_TEST_RESULTS.md)
   - [docs/PART_5_CICD_GUIDE.md](docs/PART_5_CICD_GUIDE.md) · [docs/GITHUB_ACTIONS_RESULTS.md](docs/GITHUB_ACTIONS_RESULTS.md) · [docs/CI_CD_ARCHITECTURE.md](docs/CI_CD_ARCHITECTURE.md) · [docs/MODEL_RELEASE_GUIDE.md](docs/MODEL_RELEASE_GUIDE.md)
+  - [docs/PART_6_DEPLOYMENT_GUIDE.md](docs/PART_6_DEPLOYMENT_GUIDE.md) · [docs/DEPLOYMENT_RESULTS.md](docs/DEPLOYMENT_RESULTS.md)
   - [docs/STEP_BY_STEP_LOG.md](docs/STEP_BY_STEP_LOG.md) · [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [SESSION_HANDOVER.md](SESSION_HANDOVER.md)

@@ -1,6 +1,6 @@
 # TicketRouter — Session Handover Checkpoint
 
-**Last Verified Checkpoint**: **Part 5 (Steps 24–26) CI Validation Completed & Verified (Run `51303711297`: Backend & Frontend validation green; Docker publishing pending Part 6 `model-v1.0.0` release)**  
+**Last Verified Checkpoint**: **Part 6 (Steps 27–29) Docker Desktop Build, Public GHCR Push & Hosted Render Deployment Completed & Verified (`https://ticketrouter-api-i13s.onrender.com` & `https://ticketrouter-frontend-saj6.onrender.com` Live)**  
 **Timestamp**: 2026-12-23  
 **Local Workspace**: `C:\Users\User\Desktop\TicketRouter`
 
@@ -23,7 +23,8 @@
 | Part 2 | FastAPI Serving & Confidence Routing (`0.60`) | **COMPLETED** | [TicketRouter_Part2.ipynb](TicketRouter_Part2.ipynb) (`7fe873b`): `/health` 200 (`model_loaded: True`), 8 tickets in `ticketrouter.db`, boundary checks `0.5999`/`0.6000` passed. |
 | Part 3 | React Frontend + Vite Proxy Integration | **COMPLETED** | [TicketRouter_Part3.ipynb](TicketRouter_Part3.ipynb) (`9962888`) + [frontend/vite.config.js](frontend/vite.config.js) (`192d1db`); user confirmed Part 3 completed. |
 | Part 4 | Automated Unit + API Integration Tests & CI Deps | **COMPLETED** | [TicketRouter_Part4.ipynb](TicketRouter_Part4.ipynb) (`0a83fc1`) + `353e09b`: `11 passed` (`0` warnings) in Colab; CI `Backend validation` green. |
-| Part 5 | GitHub Actions CI/CD (Steps 24–26) | **COMPLETED (Validation Green; Docker Pending Part 6)** | [TicketRouter_Part5.ipynb](TicketRouter_Part5.ipynb) + Run `51303711297` (`d71de02`): `Backend validation` = **success** (`40s`), `Frontend validation` = **success** (`15s`), `Build and publish Docker image` waited on both and is blocked cleanly at `Download production model release` until Part 6 publishes `model-v1.0.0`. |
+| Part 5 | GitHub Actions CI/CD (Steps 24–26) | **COMPLETED (Validation Green; Docker Pending Release)** | [TicketRouter_Part5.ipynb](TicketRouter_Part5.ipynb) + Run `51303711297` (`d71de02`): `Backend validation` = **success** (`40s`), `Frontend validation` = **success** (`15s`), `Build and publish Docker image` blocked on missing `model-v1.0.0` release. |
+| Part 6 | Docker Desktop, GHCR & Render Hosting (Steps 27–29) | **COMPLETED & VERIFIED** | Docker image `ticketrouter-api:v1.0.0` (`18d666a160a2`), Public GHCR `ghcr.io/ysirishchandra-lgtm/ticketrouter:{v1.0.0,latest}` (`sha256:18d666a160a27c471c00a115c631e4531107ef462a47fa7a7db8c8b3eed03d8c`); Render Backend `https://ticketrouter-api-i13s.onrender.com` (`srv-dclt0rm1egvs73d6d50g`, Free); Render Frontend `https://ticketrouter-frontend-saj6.onrender.com` (`srv-dclt22vlot8c738fvq9g`, Free); E2E `TKT-000001` & Colab `TKT-000002` verified; [TicketRouter_Part6.ipynb](TicketRouter_Part6.ipynb). *(CI `Build and publish Docker image` still awaiting optional `model-v1.0.0` release.)* |
 
 ---
 
@@ -34,10 +35,13 @@
   - `frontend/vite.config.js` (`192d1db`): Added dev-server `server.proxy` for Colab preview compatibility.
   - `tests/test_api.py` (`353e09b`): Added `monkeypatch.setattr("app.main.TicketPredictor", MockPredictor)` to isolate `TestClient` startup when `models/` is absent.
   - `.github/workflows/ci.yml` (`d71de02`): Added lowercase GHCR image repository normalization (`${GITHUB_REPOSITORY,,}`).
-- **Newly Added Notebooks, Evidence & Docs**: `TicketRouter_Part1.ipynb`–`TicketRouter_Part5.ipynb`, `PART_1_PROGRESS.md`–`PART_5_PROGRESS.md`, `SESSION_HANDOVER.md`, `README.md`, `docs/evidence/*.png`, and `docs/{ANTIGRAVITY_COLAB_WORKFLOW,PART_4_AUTOMATED_TESTING_GUIDE,AUTOMATED_TEST_RESULTS,PART_5_CICD_GUIDE,GITHUB_ACTIONS_RESULTS,MODEL_RELEASE_GUIDE,CI_CD_ARCHITECTURE,STEP_BY_STEP_LOG,TROUBLESHOOTING}.md`.
+- **Newly Added Notebooks, Evidence & Docs**: `TicketRouter_Part1.ipynb`–`TicketRouter_Part6.ipynb`, `PART_1_PROGRESS.md`–`PART_6_PROGRESS.md`, `SESSION_HANDOVER.md`, `README.md`, `docs/evidence/*.png`, and `docs/{ANTIGRAVITY_COLAB_WORKFLOW,PART_4_AUTOMATED_TESTING_GUIDE,AUTOMATED_TEST_RESULTS,PART_5_CICD_GUIDE,GITHUB_ACTIONS_RESULTS,MODEL_RELEASE_GUIDE,CI_CD_ARCHITECTURE,PART_6_DEPLOYMENT_GUIDE,DEPLOYMENT_RESULTS,STEP_BY_STEP_LOG,TROUBLESHOOTING}.md`.
 
 ---
 
-## 4. Exact Next Action
+## 4. Hosted URLs & Exact Next Action (Preserved for Part 7)
 
-- **Stop here and await explicit user approval before starting Part 6 (Docker image publishing via `model-v1.0.0` release & hosted deployment, Steps 27–29).**
+- **Deployed Backend (`ticketrouter-api`, Free)**: `https://ticketrouter-api-i13s.onrender.com` (Health: `/health`, Swagger: `/docs`)
+- **Deployed Frontend (`ticketrouter-frontend`, Free)**: `https://ticketrouter-frontend-saj6.onrender.com`
+- **Public GHCR Image**: `ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0` (`sha256:18d666a160a27c471c00a115c631e4531107ef462a47fa7a7db8c8b3eed03d8c`)
+- **Next Action**: **Stop here and await explicit user approval before starting Part 7 (Evidently AI drift monitoring & scheduled checks).** *(Note: optional security hygiene — revoke/rotate any PAT pasted in chat after Part 6; optional CI completeness — publish `model-v1.0.0` release if wanting green CI `Build and publish Docker image`.)*

@@ -1,6 +1,8 @@
 # TicketRouter — Model Release Preparation & Verification Notes (Deferred to Part 6)
 
-> **Status**: Archive preparation and verification completed locally inside Colab (`/content/ticketrouter/release/ticketrouter-model-v1.zip`), **NOT** published to GitHub Releases yet. Public release publication (`model-v1.0.0`) and GHCR Docker publishing are deferred to **Part 6**.
+> **Status (Updated after Part 6)**:
+> - Archive preparation (`release/ticketrouter-model-v1.zip`, `37,842,028` bytes, SHA-256 `3189deb0c8ad208617e12e4fc68706eff94935dc99febecc1dfc05c8145e5781`) was verified in Part 5 and extracted locally into `models/` in Part 6 for **Docker Desktop** image building and **public GHCR publication** (`ghcr.io/ysirishchandra-lgtm/ticketrouter:v1.0.0`, `sha256:18d666a160a27c471c00a115c631e4531107ef462a47fa7a7db8c8b3eed03d8c`).
+> - **GitHub Release `model-v1.0.0`**: Still unpublished (`0` releases on `ysirishchandra-lgtm/TicketRouter`), so the automated GitHub Actions `Build and publish Docker image` job remains pending on `Download production model release` while Render deploys cleanly from our verified Docker Desktop GHCR image.
 
 ---
 
