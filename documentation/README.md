@@ -1,22 +1,20 @@
-# Documentation Index
+# TicketRouter — Documentation Index
 
-- [**Architecture (`architecture/`)**](architecture/):
-  - [CI_CD_ARCHITECTURE.md](architecture/CI_CD_ARCHITECTURE.md) — GitHub Actions CI/CD DAG & security design
-  - [SOURCE_CODE_MAP.md](architecture/SOURCE_CODE_MAP.md) — Complete map of all 21 core lab files
-  - [brief.md](architecture/brief.md) — Original SupportDesk customer brief
-- [**Implementation Guides (`implementation_guides/`)**](implementation_guides/):
-  - [ANTIGRAVITY_COLAB_WORKFLOW.md](implementation_guides/ANTIGRAVITY_COLAB_WORKFLOW.md) — Hybrid Antigravity + Colab Part 1 workflow
-  - [PART_4_AUTOMATED_TESTING_GUIDE.md](implementation_guides/PART_4_AUTOMATED_TESTING_GUIDE.md) — Automated testing guide
-  - [PART_5_CICD_GUIDE.md](implementation_guides/PART_5_CICD_GUIDE.md) — CI/CD workflow guide
-  - [PART_6_DEPLOYMENT_GUIDE.md](implementation_guides/PART_6_DEPLOYMENT_GUIDE.md) — Docker Desktop & Render hosting guide
-  - [PART_7_MONITORING_GUIDE.md](implementation_guides/PART_7_MONITORING_GUIDE.md) — Evidently drift monitoring guide
-  - [MODEL_RELEASE_GUIDE.md](implementation_guides/MODEL_RELEASE_GUIDE.md) — Release archive verification & checksums
-  - [TICKETROUTER_RECOVERY.md](implementation_guides/TICKETROUTER_RECOVERY.md) — Colab recovery runbook
-  - [STEP_BY_STEP_LOG.md](implementation_guides/STEP_BY_STEP_LOG.md) — Execution log across all parts
-- [**Troubleshooting (`troubleshooting/`)**](troubleshooting/):
-  - [TROUBLESHOOTING.md](troubleshooting/TROUBLESHOOTING.md) — Project-wide issues & fixes
-  - [CI_FAILURE_CASE_STUDY.md](troubleshooting/CI_FAILURE_CASE_STUDY.md) — Case studies for CI, Evidently, and Docker failures
-- [**Viva Preparation (`viva/`)**](viva/):
-  - [TicketRouter_Viva_Guide.md](viva/TicketRouter_Viva_Guide.md) — Presentation scripts (30s / 2min / 5min), Part 1–8 walkthroughs, and 34 Viva Q&As
-- **Root Evaluation & Enhancement Docs**:
-  - [../docs/MODEL_EVALUATION_GUIDE.md](../docs/MODEL_EVALUATION_GUIDE.md) & [../docs/CONFUSION_MATRIX_RESULTS.md](../docs/CONFUSION_MATRIX_RESULTS.md)
+Canonical documentation repository for **TicketRouter** (`ysirishchandra-lgtm/TicketRouter`), separated cleanly by topic.
+
+---
+
+## Directory Structure
+
+| Section | Contents | Key Documents |
+| :--- | :--- | :--- |
+| **Architecture** | High-level design, CI/CD topology, architecture diagrams, source file map | [System Architecture](architecture/system_architecture.md), [Project Brief](architecture/project_brief.md), [CI/CD Architecture](architecture/ci_cd_architecture.md), [Source Code Map](architecture/source_code_map.md) |
+| **Implementation** | Colab training guide, model evaluation, confusion matrix analysis, reproducibility | [Reproducibility Guide](implementation/reproducibility_guide.md), [Colab Workflow](implementation/colab_workflow.md), [Model Evaluation Guide](implementation/model_evaluation_guide.md), [Confusion Matrix Results](implementation/confusion_matrix_results.md), [Model Release Guide](implementation/model_release_guide.md), [Recovery Notes](implementation/recovery_notes.md) |
+| **Deployment** | Render app & static site setup, read-only MLflow cloud hosting & security | [Render Deployment Guide](deployment/render_deployment_guide.md), [Deployment Results](deployment/deployment_results.md), [MLflow Cloud Deployment](deployment/mlflow_cloud_deployment.md), [MLflow Results](deployment/mlflow_deployment_results.md), [MLflow Security & Limitations](deployment/mlflow_security_and_limitations.md) |
+| **Testing** | Pytest unit/API guides, GitHub Actions CI setup, final test results | [Automated Testing Guide](testing/automated_testing_guide.md), [Automated Test Results](testing/automated_test_results.md), [CI/CD Guide](testing/ci_cd_guide.md), [GitHub Actions Results](testing/github_actions_results.md) |
+| **Monitoring** | Evidently AI `0.7.23` setup, privacy-safe schema typing, drift results | [Monitoring Guide](monitoring/monitoring_guide.md), [Monitoring Results](monitoring/monitoring_results.md) |
+| **Project Reports** | Complete technical engineering report, submission checklist, index | [Final Project Report](project_reports/final_project_report.md), [Submission Checklist](project_reports/submission_checklist.md), [Project Index](project_reports/project_index.md), [Student Submission Guide](project_reports/student_submission_guide.md) |
+| **Attribution** | Instructor repo credit (`3611628`), `CC-BY-NC-4.0` dataset license, student commits | [Source Attribution](attribution/source_attribution.md), [Contributions](attribution/contributions.md) |
+| **Troubleshooting** | Resolved setup, Docker, Render, Colab, and CI/CD issues | [Troubleshooting Guide](troubleshooting/troubleshooting_guide.md), [CI Failure Case Study](troubleshooting/ci_failure_case_study.md) |
+| **Viva & Presentation** | Viva Q&A preparation and live demo presentation script | [Viva Guide](viva/viva_guide.md), [Presentation Guide](viva/presentation_guide.md) |
+| **Development History** | Step-by-step execution log, session handover, and Parts 1–8 progress logs | [Step-by-Step Log](development_history/step_by_step_log.md), [Final Tracker](development_history/final_completion_tracker.md), [Session Handover](development_history/session_handover.md), [Part 1](development_history/part_1_progress.md) · [Part 2](development_history/part_2_progress.md) · [Part 3](development_history/part_3_progress.md) · [Part 4](development_history/part_4_progress.md) · [Part 5](development_history/part_5_progress.md) · [Part 6](development_history/part_6_progress.md) · [Part 7](development_history/part_7_progress.md) · [Part 8](development_history/part_8_progress.md) |

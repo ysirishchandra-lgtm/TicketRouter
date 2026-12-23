@@ -6,7 +6,7 @@ Documenting genuine failures encountered across automated testing, CI/CD, contai
 
 ## Case Study 1 (RESOLVED) — API Integration Test Setup Fails in Clean CI & Colab Environments
 
-- **Affected Component**: [tests/test_api.py](../tests/test_api.py) (`client` fixture)
+- **Affected Component**: [tests/test_api.py](../../tests/test_api.py) (`client` fixture)
 - **Where Observed**: Colab initial Part 4 run (`93033e8`) and GitHub Actions Run `51299525119` (`Backend validation` failed).
 - **Original Error**:
   - `pytest -v` returned `5 passed, 6 errors in 4.23s` (all 6 API tests in `tests/test_api.py` errored at fixture setup).
@@ -31,7 +31,7 @@ Documenting genuine failures encountered across automated testing, CI/CD, contai
 
 ## Case Study 2 (RESOLVED) — Uppercase GHCR Image Naming Error in CI
 
-- **Affected Component**: [.github/workflows/ci.yml](../.github/workflows/ci.yml) (`docker-build-push` job)
+- **Affected Component**: [.github/workflows/ci.yml](../../.github/workflows/ci.yml) (`docker-build-push` job)
 - **Root Cause**: Tagging `ghcr.io/${{ github.repository }}` resolves to `ghcr.io/ysirishchandra-lgtm/TicketRouter`, violating OCI/Docker strict lowercase repository naming rules.
 - **Correction Implemented (`d71de02`)**: Added step `Normalize GHCR image repository name` (`echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"`), producing `ghcr.io/ysirishchandra-lgtm/ticketrouter`.
 
@@ -39,7 +39,7 @@ Documenting genuine failures encountered across automated testing, CI/CD, contai
 
 ## Case Study 3 (RESOLVED) — Evidently `0.7.23` Text-Classifier Crash on Monitoring Queue Column
 
-- **Affected Component**: [src/monitor.py](../src/monitor.py) and [.github/workflows/monitor.yml](../.github/workflows/monitor.yml)
+- **Affected Component**: [src/monitor.py](../../src/monitor.py) and [.github/workflows/monitor.yml](../../.github/workflows/monitor.yml)
 - **Where Observed**: Colab initial Part 7 run and GitHub Actions Monitoring Run #1 (`51354551564`, `0f4ca52`).
 - **Original Error**: `ValueError: The number of classes has to be greater than one; got 1 class` inside `evidently/legacy/utils/data_drift_utils.py` (`roc_auc_domain_classifier`).
 - **Root Cause**: Without an explicit schema, Evidently `0.7.23` inferred multi-word `queue` labels (e.g., `"Billing and Payments"`) as free-form `Text` rather than `Categorical`. With `17,026` reference vs `2` current tickets, the internal text domain classifier received only one class in a training split.

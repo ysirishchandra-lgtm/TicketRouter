@@ -1,7 +1,7 @@
 # TicketRouter — CI/CD Workflow Architecture
 
-Workflow definition: [.github/workflows/ci.yml](../.github/workflows/ci.yml)  
-Container build: [Dockerfile](../Dockerfile)
+Workflow definition: [.github/workflows/ci.yml](../../.github/workflows/ci.yml)  
+Container build: [Dockerfile](../../Dockerfile)
 
 ---
 
