@@ -112,20 +112,20 @@ export default function ModelPerformance() {
 
   const thresholdInfo = cmData.confidence_threshold_analysis;
 
-  function downloadJsonReport() {
-    const blob = new Blob([JSON.stringify(reportData, null, 2)], {
+  function downloadAggregateResults() {
+    const blob = new Blob([JSON.stringify(cmData, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "fasttext_classification_report.json";
+    a.download = "fasttext_evaluation_summary.json";
     a.click();
     URL.revokeObjectURL(url);
   }
 
-  function downloadCsvReport() {
-    const header = ["Queue", "Precision", "Recall", "F1-Score", "Support"];
+  function downloadClassificationCsv() {
+    const header = ["Category", "Precision", "Recall", "F1-Score", "Test Samples"];
     const rows = cmData.per_class.map((row) => [
       `"${row.queue}"`,
       row.precision.toFixed(6),
@@ -271,14 +271,14 @@ export default function ModelPerformance() {
                 className={matrixMode === "counts" ? "active" : ""}
                 onClick={() => setMatrixMode("counts")}
               >
-                Raw Counts
+                Counts
               </button>
               <button
                 type="button"
                 className={matrixMode === "normalized" ? "active" : ""}
                 onClick={() => setMatrixMode("normalized")}
               >
-                Normalized %
+                Percentages (%)
               </button>
             </div>
           </div>
@@ -289,18 +289,18 @@ export default function ModelPerformance() {
             <span>Low</span>
             <div className="cm-legend-bar" />
             <span>{matrixMode === "counts" ? `${maxVal} tickets` : "100% of actual"}</span>
-            <span className="cm-diag-chip">Diagonal = Correct Match</span>
+            <span className="cm-diag-chip">Diagonal = Correct Predictions</span>
           </div>
 
           <div className="cm-downloads">
-            <a href={pngHref} download className="eval-btn">
-              <Download size={14} /> PNG
+            <a href={pngHref} download className="eval-btn" title="Download high-resolution confusion matrix image">
+              <Download size={14} /> Confusion Matrix (PNG)
             </a>
-            <button type="button" onClick={downloadJsonReport} className="eval-btn">
-              <Download size={14} /> JSON
+            <button type="button" onClick={downloadClassificationCsv} className="eval-btn" title="Download per-category classification report CSV">
+              <Download size={14} /> Classification Report (CSV)
             </button>
-            <button type="button" onClick={downloadCsvReport} className="eval-btn">
-              <Download size={14} /> CSV
+            <button type="button" onClick={downloadAggregateResults} className="eval-btn" title="Download aggregate evaluation results JSON">
+              <Download size={14} /> Aggregate Results (JSON)
             </button>
           </div>
         </div>
@@ -405,25 +405,26 @@ export default function ModelPerformance() {
 
         <div className="cm-inspector" aria-live="polite">
           {activeCell ? (
-            <>
+            <div className="cm-inspector-fields">
               <span className={`cm-status-pill ${activeCell.isDiag ? "ok" : "err"}`}>
-                {activeCell.isDiag ? "Correct Classification" : "Off-Diagonal Confusion"}
+                {activeCell.isDiag ? "Diagonal (Correct)" : "Off-Diagonal (Incorrect)"}
               </span>
               <span>
-                Actual: <b>{activeCell.actualLbl}</b> (n={activeCell.rowSupport})
+                Actual category: <b>{activeCell.actualLbl}</b>
               </span>
-              <span>&rarr;</span>
               <span>
-                Predicted: <b>{activeCell.predLbl}</b>
+                Predicted category: <b>{activeCell.predLbl}</b>
               </span>
-              <span className="cm-inspector-count">
-                <b>{activeCell.rawCount}</b> tickets (
-                <b>{(activeCell.normPct * 100).toFixed(2)}%</b> of actual class)
+              <span>
+                Number of tickets: <b>{activeCell.rawCount.toLocaleString()}</b>
               </span>
-            </>
+              <span>
+                Percentage: <b>{(activeCell.normPct * 100).toFixed(2)}%</b>
+              </span>
+            </div>
           ) : (
             <span className="cm-inspector-hint">
-              Hover or tap any matrix cell to inspect exact ticket counts and row-normalized percentage.
+              Hover or tap any matrix cell to view: Actual category, Predicted category, Number of tickets, and Percentage.
             </span>
           )}
         </div>
@@ -444,11 +445,11 @@ export default function ModelPerformance() {
             <table className="ticket-table">
               <thead>
                 <tr>
-                  <th>Support Queue</th>
+                  <th>Category</th>
                   <th>Precision</th>
                   <th>Recall</th>
                   <th>F1-Score</th>
-                  <th>Support</th>
+                  <th>Test Samples</th>
                 </tr>
               </thead>
               <tbody>
@@ -531,11 +532,10 @@ export default function ModelPerformance() {
           </div>
 
           <p className="eval-note">
-            The TF-IDF + Logistic Regression baseline achieved slightly higher overall accuracy (
-            <b>55.86%</b> vs <b>55.25%</b>), while PyTorch FastText achieved a higher macro F1-score (
-            <b>53.31%</b> vs <b>49.57%</b>), indicating better balanced performance across all six
-            support queues. Serialized baseline artifacts were not saved during training, so only the
-            FastText confusion matrix is displayed.
+            The baseline model has slightly higher accuracy (<b>55.86%</b> vs <b>55.25%</b>).
+            FastText has better average F1-score across the six categories (<b>53.31%</b> macro F1
+            vs <b>49.57%</b>). Serialized TF-IDF baseline artifacts were not saved during training,
+            so only the PyTorch FastText confusion matrix is shown above.
           </p>
         </section>
 
@@ -543,7 +543,10 @@ export default function ModelPerformance() {
           <div className="card-heading">
             <div>
               <h3>Error Analysis — Most Confused Queue Pairs</h3>
-              <p>Top off-diagonal misclassifications derived from the 6 &times; 6 matrix</p>
+              <p>
+                Total incorrect predictions: {overall.incorrect_predictions.toLocaleString()} of{" "}
+                {cmData.evaluated_records.toLocaleString()} test tickets
+              </p>
             </div>
             <span className="card-tag">Off-diagonal</span>
           </div>
@@ -573,23 +576,33 @@ export default function ModelPerformance() {
 
           <p className="eval-note">
             <AlertTriangle size={14} className="inline-icon" />{" "}
-            <strong>Observed Pattern:</strong> Three of the top four confusions predict{" "}
-            <b>Technical Support</b> for tickets labeled <i>Product Support</i> (283),{" "}
-            <i>IT Support</i> (215), or <i>Customer Service</i> (173). Technical Support is the
-            largest class (5,486 of 17,026 training rows), while <i>Billing and Payments</i> uses
-            distinct payment terms and reaches <b>80.85% F1</b>.
+            <strong>Observed Confusions:</strong> Out of{" "}
+            <b>{overall.incorrect_predictions.toLocaleString()}</b> incorrect predictions, the most
+            frequent misclassifications in the held-out test split are{" "}
+            <i>Product Support</i> predicted as <i>Technical Support</i> (<b>283</b>),{" "}
+            <i>IT Support</i> predicted as <i>Technical Support</i> (<b>215</b>),{" "}
+            <i>Technical Support</i> predicted as <i>Product Support</i> (<b>184</b>), and{" "}
+            <i>Customer Service</i> predicted as <i>Technical Support</i> (<b>173</b>).
           </p>
         </section>
       </div>
 
-      {/* Section 6: Evaluation Provenance & Limitations */}
+      {/* Section 6: Simple Educational Explanation & Evaluation Provenance */}
       <section className="content-card">
         <div className="card-heading">
           <div>
-            <h3>Evaluation Provenance &amp; Limitations</h3>
-            <p>Artifact verification metadata and scientific boundaries</p>
+            <h3>How to Read This Page &amp; Evaluation Provenance</h3>
+            <p>Simple guide to confusion matrices and artifact provenance</p>
           </div>
-          <span className="card-tag">Run {cmData.model_run_id.slice(0, 8)}</span>
+          <span className="card-tag">Offline Test Evaluation</span>
+        </div>
+
+        <div className="edu-box">
+          <ul>
+            <li>A confusion matrix shows where the model predicts correctly and where it makes mistakes.</li>
+            <li>Numbers on the diagonal represent correct predictions.</li>
+            <li>Numbers outside the diagonal represent incorrect predictions.</li>
+          </ul>
         </div>
 
         <div className="provenance-grid">
@@ -610,8 +623,8 @@ export default function ModelPerformance() {
             <span>{cmData.evaluated_records.toLocaleString()} tickets ({cmData.num_classes} queues)</span>
           </div>
           <div>
-            <b>Evaluation Timestamp</b>
-            <span className="mono-text">{cmData.evaluation_timestamp}</span>
+            <b>Classification Report JSON</b>
+            <span>{Object.keys(reportData.classification_report).length - 3} categories verified</span>
           </div>
           <div>
             <b>Serving Inference Speed</b>
@@ -620,16 +633,16 @@ export default function ModelPerformance() {
         </div>
 
         <div className="limitations-box">
-          <strong>Important Distinction &amp; Limitations:</strong>
+          <strong>Offline Evaluation Notice &amp; Scope:</strong>
           <ul>
             <li>
-              Metrics shown here come strictly from offline held-out test evaluation on 4,257 labeled tickets — not live production accuracy.
+              This page shows offline test evaluation on 4,257 held-out labeled tickets — not live production accuracy.
             </li>
             <li>
-              Live data drift monitoring runs separately via Evidently AI on text length, word count, and predicted queue distributions without ground-truth labels.
+              Live monitoring runs separately with Evidently AI on input text length, word count, and predicted queue distributions.
             </li>
             <li>
-              Unweighted training (`class_weighting: false`) leaves minority classes like Returns and Exchanges (234 test tickets, 29.91% recall) underrepresented compared to Technical Support (1,372 test tickets).
+              Download options include zero raw customer ticket text or private user details.
             </li>
           </ul>
         </div>

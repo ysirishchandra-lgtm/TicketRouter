@@ -1542,12 +1542,31 @@ button {
   border-radius: 8px;
   background: #f8fafd;
   border: 1px solid #e6ebf4;
+  font-size: 12px;
+  color: #34425a;
+}
+
+.cm-inspector-fields {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: #34425a;
+  gap: 10px 16px;
+}
+
+.edu-box {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #dbe4f3;
+  background: #f5f8ff;
+  color: #20314d;
+  font-size: 12.5px;
+}
+
+.edu-box ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.75;
 }
 
 .cm-inspector-hint {
